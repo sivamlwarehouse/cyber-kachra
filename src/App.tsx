@@ -15,6 +15,27 @@ import LanguageToggle from './components/LanguageToggle';
 import { useLanguage } from './i18n/LanguageContext';
 import { Trash2, Sparkles, HelpCircle } from 'lucide-react';
 
+const DEVICE_KEY = 'cyber_kachra_device_hash';
+const DEVICE_HASH_RE = /^[A-Za-z0-9_-]{8,64}$/;
+
+/** Anonymous per-browser id used only to rate-limit duplicate votes. Falls back to a session id if storage is blocked. */
+let sessionDeviceHash: string | null = null;
+function loadDeviceHash(): string {
+  try {
+    const stored = localStorage.getItem(DEVICE_KEY) || localStorage.getItem('cyber_kachara_device_hash');
+    if (stored && DEVICE_HASH_RE.test(stored)) {
+      localStorage.setItem(DEVICE_KEY, stored);
+      return stored;
+    }
+    const fresh = `citizen-${crypto.randomUUID()}`;
+    localStorage.setItem(DEVICE_KEY, fresh);
+    return fresh;
+  } catch {
+    sessionDeviceHash ??= `citizen-${crypto.randomUUID()}`;
+    return sessionDeviceHash;
+  }
+}
+
 export default function App() {
   const { t } = useLanguage();
   const [dumps, setDumps] = useState<Dump[]>([]);
@@ -37,6 +58,7 @@ export default function App() {
   // States
   const [reportMode, setReportMode] = useState(false);
   const [reportCoords, setReportCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [reportLocationSource, setReportLocationSource] = useState<'device' | 'manual'>('manual');
   const [reportInitialAddress, setReportInitialAddress] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -51,14 +73,7 @@ export default function App() {
 
   // Initial load
   useEffect(() => {
-    // Set up Device Hash
-    let hash = localStorage.getItem('cyber_kachra_device_hash');
-    if (!hash) {
-      hash = 'citizen-' + Math.random().toString(36).substring(2, 11);
-      localStorage.setItem('cyber_kachra_device_hash', hash);
-    }
-    setUserDeviceHash(hash);
-
+    setUserDeviceHash(loadDeviceHash());
     fetchData();
   }, []);
 
@@ -84,13 +99,10 @@ export default function App() {
       setWardLeaderboard(statsData.wardStats);
       setZoneLeaderboard(statsData.zoneStats);
 
-      // Keep selected dump in sync if it was selected
-      if (selectedDump) {
-        const updatedDump = dumpsData.find((d: Dump) => d.id === selectedDump.id);
-        if (updatedDump) {
-          setSelectedDump(updatedDump);
-        }
-      }
+      // Keep the open dump in sync with fresh data (functional update avoids a stale closure)
+      setSelectedDump((prev) =>
+        prev ? (dumpsData.find((d: Dump) => d.id === prev.id) ?? prev) : prev,
+      );
     } catch (err: any) {
       console.error(err);
       setError(err.message || t.app.connectionError);
@@ -115,6 +127,7 @@ export default function App() {
       }
       // Use raw GPS coords for the pin so the user sees their real location
       setReportCoords({ lat: result.rawLat, lng: result.rawLng });
+      setReportLocationSource('device');
       if (result.outOfBounds) {
         showNotice('GPS detected, but you appear to be outside Greater Hyderabad. Drag the pin to the correct spot.', 'info');
       } else {
@@ -131,13 +144,7 @@ export default function App() {
 
   const getDeviceHash = useCallback(() => {
     if (userDeviceHash) return userDeviceHash;
-    const stored = localStorage.getItem('cyber_kachara_device_hash');
-    if (stored) {
-      setUserDeviceHash(stored);
-      return stored;
-    }
-    const hash = `citizen-${Math.random().toString(36).substring(2, 11)}`;
-    localStorage.setItem('cyber_kachara_device_hash', hash);
+    const hash = loadDeviceHash();
     setUserDeviceHash(hash);
     return hash;
   }, [userDeviceHash]);
@@ -160,6 +167,8 @@ export default function App() {
 
   const handleUpdateReportCoords = useCallback((coords: { lat: number; lng: number }) => {
     setReportCoords(clampToHyderabad(coords.lat, coords.lng));
+    // Any click or drag on the map means the pin was placed by hand, not read from GPS.
+    setReportLocationSource('manual');
   }, []);
 
   const handleReportSubmit = async (data: {
@@ -172,6 +181,7 @@ export default function App() {
     waste_type: string;
     image_url: string;
     force_new?: boolean;
+    merge_into?: string;
   }) => {
     try {
       const res = await fetch('/api/dumps', {
@@ -447,6 +457,7 @@ export default function App() {
               <ReportDrawer
                 onReportSuccess={() => {}}
                 reportCoords={reportCoords}
+                locationSource={reportLocationSource}
                 onRequestGeolocation={handleRequestGeolocation}
                 onCancel={handleCancelReport}
                 initialAddressText={reportInitialAddress}

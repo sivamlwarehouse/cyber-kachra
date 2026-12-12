@@ -14,6 +14,8 @@ import {
 interface ReportDrawerProps {
   onReportSuccess: (message: string) => void;
   reportCoords: { lat: number; lng: number } | null;
+  /** 'device' only when the pin came from the phone's GPS; a hand-placed pin is 'manual'. */
+  locationSource: 'device' | 'manual';
   onRequestGeolocation: () => Promise<import('../utils/geolocation').GeoResult | void>;
   onCancel: () => void;
   initialAddressText?: string;
@@ -27,6 +29,7 @@ interface ReportDrawerProps {
     waste_type: WasteType;
     image_url: string;
     force_new?: boolean;
+    merge_into?: string;
   }) => Promise<{
     action?: string;
     message?: string;
@@ -52,6 +55,7 @@ function FieldLabel({ children, required }: { children: React.ReactNode; require
 export default function ReportDrawer({
   onReportSuccess,
   reportCoords,
+  locationSource,
   onRequestGeolocation,
   onCancel,
   initialAddressText = '',
@@ -177,7 +181,7 @@ export default function ReportDrawer({
     setPhotoSizeKb(null);
   };
 
-  const handleSubmit = async (forceNew = false) => {
+  const handleSubmit = async (forceNew = false, mergeInto?: string) => {
     if (!reportCoords || !image) return;
     setSubmitting(true);
     setSubmitError(null);
@@ -192,6 +196,7 @@ export default function ReportDrawer({
         waste_type: wasteType,
         image_url: image,
         force_new: forceNew,
+        merge_into: mergeInto,
       });
 
       if (!response) {
@@ -294,7 +299,7 @@ export default function ReportDrawer({
           )}
           <p className="text-[10px] text-status-pending/80 italic">{tr.mergeHint}</p>
           <div className="flex gap-2">
-            <button onClick={() => handleSubmit(false)} disabled={submitting} className="flex-1 bg-status-active text-white font-semibold py-2.5 rounded-full text-xs flex items-center justify-center gap-1.5 cursor-pointer">
+            <button onClick={() => handleSubmit(false, softCatchPrompt.existing_dump.id)} disabled={submitting} className="flex-1 bg-status-active text-white font-semibold py-2.5 rounded-full text-xs flex items-center justify-center gap-1.5 cursor-pointer">
               {submitting ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
               {tr.mergeYes}
             </button>
@@ -362,17 +367,26 @@ export default function ReportDrawer({
               ) : (
                 <div className="flex flex-col gap-2">
                   <p className="text-[11px] text-[#7A7872] leading-relaxed md:hidden">{tr.mapAdjustHint}</p>
-                  <div className="bg-status-clean-light border border-status-clean/30 rounded-2xl p-3 flex items-center justify-between gap-3">
+                  <div className={`border rounded-2xl p-3 flex items-center justify-between gap-3 ${
+                    locationSource === 'device'
+                      ? 'bg-status-clean-light border-status-clean/30'
+                      : 'bg-status-pending-light border-status-pending/30'
+                  }`}>
                     <div className="flex items-center gap-2">
-                      <MapPin className="w-4 h-4 text-status-clean" />
+                      <MapPin className={`w-4 h-4 ${locationSource === 'device' ? 'text-status-clean' : 'text-status-pending'}`} />
                       <div>
-                        <p className="text-xs font-bold text-status-clean">{tr.geotagVerified}</p>
+                        <p className={`text-xs font-bold ${locationSource === 'device' ? 'text-status-clean' : 'text-status-pending'}`}>
+                          {locationSource === 'device' ? tr.geotagVerified : tr.manualLocation}
+                        </p>
                         <p className="text-[10px] font-mono text-[#7A7872]">
                           {reportCoords.lat.toFixed(5)}°N, {reportCoords.lng.toFixed(5)}°E
                         </p>
+                        {locationSource !== 'device' && (
+                          <p className="text-[10px] text-[#7A7872] mt-0.5">{tr.manualLocationHint}</p>
+                        )}
                       </div>
                     </div>
-                    <button type="button" onClick={onRequestGeolocation} className="text-[10px] font-bold text-status-clean hover:underline cursor-pointer">
+                    <button type="button" onClick={onRequestGeolocation} className="text-[10px] font-bold text-status-clean hover:underline cursor-pointer shrink-0">
                       {tr.relocate}
                     </button>
                   </div>

@@ -1,29 +1,47 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Cyber-Kachra
 
-# Run and deploy your AI Studio app
+Anonymous civic waste tracker for Greater Hyderabad. Citizens photograph and pin illegal garbage;
+reports pile up per assembly constituency so MLAs can be held publicly accountable for getting GHMC to act.
 
-This contains everything you need to run your app locally.
+Product direction and the full revamp plan live in the team's revamp plan document.
+This branch implements **Phase 0 (stabilise)**.
 
-View your app in AI Studio: https://ai.studio/apps/4cb9e95e-9fa4-4413-b256-888629351014
+## Run locally
 
-## Run Locally
+Prerequisites: Node.js 20+.
 
-**Prerequisites:** Node.js, Supabase project
+```bash
+npm install
+cp .env.example .env.local   # optional locally: without Supabase the app uses an in-memory demo store
+npm run dev                  # http://localhost:3000
+npm test                     # API, validation and production-safety tests
+npm run lint                 # typecheck
+```
 
-1. Install dependencies:
-   `npm install`
-2. Copy `.env.example` to `.env.local` and fill in:
-   - `SUPABASE_URL` — your project URL
-   - `SUPABASE_SERVICE_ROLE_KEY` — from Supabase Dashboard → Project Settings → API
-   - `SUPABASE_ACCESS_TOKEN` — personal access token for migrations
-3. **Restore your Supabase project** if it is paused (Dashboard → project → Restore).
-4. Run database migration:
-   `npm run db:migrate`
-5. Verify Supabase connection:
-   `npm run db:check`
-6. Run the app:
-   `npm run dev`
+The in-memory store and demo seed data exist **for local development only**. With `NODE_ENV=production`
+or on Vercel, the API refuses to start without Supabase configured instead of silently losing reports.
 
-Data is stored in Supabase tables: `dumps`, `citizen_reports`, `verification_logs`.
+## Deploy checklist (Vercel + Supabase)
+
+1. Set environment variables in Vercel (see `.env.example`): `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`,
+   `ADMIN_PASSWORD` (long and random), `VITE_TILE_URL` / `VITE_TILE_ATTRIBUTION` (keyed tile provider).
+2. Run the migrations against your Supabase project: `npm run db:migrate`
+   (needs `SUPABASE_ACCESS_TOKEN` and `SUPABASE_PROJECT_REF`). Migration `004` locks down row level security
+   so the public anon key can no longer read or write tables.
+3. Deploy, then open `/api/health`. It must return `{"ok":true}`.
+4. Submit a test report, then confirm it appears from a different device and after 24 hours.
+
+## Data
+
+Tables: `dumps`, `citizen_reports`, `verification_logs` (see `supabase/migrations`).
+GHMC ward/zone boundaries are in `data/*.geojson`; constituency data is in `src/wards_constituencies.ts`
+and is **incomplete** (10 of roughly 24 GHMC constituencies, approximate rectangles). Replacing it with
+official boundary polygons is Phase 1.
+
+## Known limits (tracked in the revamp plan)
+
+- Rate limiting is in-memory per serverless instance: a speed bump, not a guarantee.
+- Status votes are checked for proximity but device ids are still self-issued; reputation-weighted
+  verification arrives in Phase 1.
+- Photos are still stored as base64 in the `dumps` table; Supabase Storage arrives in Phase 1.
+- No Content-Security-Policy yet (map tiles and inline styles need an audited policy).

@@ -8,8 +8,22 @@ export type { DBState } from './local-store';
 /** When Supabase is down, stick to in-memory for the whole process (avoids split read/write). */
 let useLocalStoreFallback = false;
 
+/**
+ * The in-memory store is for local development only. On Vercel or with NODE_ENV=production
+ * every serverless instance would hold its own private copy, so reports would silently vanish.
+ */
+export function allowLocalFallback(): boolean {
+  return !process.env.VERCEL && process.env.NODE_ENV !== 'production';
+}
+
 function shouldUseLocalStore(): boolean {
-  return !isSupabaseConfigured() || useLocalStoreFallback;
+  if (!isSupabaseConfigured()) {
+    if (!allowLocalFallback()) {
+      throw new Error('Database not configured: set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.');
+    }
+    return true;
+  }
+  return useLocalStoreFallback;
 }
 
 function markLocalStoreFallback(reason: string): void {
@@ -72,7 +86,7 @@ export async function getAllDumps(): Promise<Dump[]> {
     if (error) throw error;
     return (data ?? []).map(mapDump);
   } catch (err) {
-    if (isTransientDbError(err)) {
+    if (allowLocalFallback() && isTransientDbError(err)) {
       markLocalStoreFallback('reads');
       return local.localGetAllDumps();
     }
@@ -90,7 +104,7 @@ export async function getActiveDumps(): Promise<Dump[]> {
     if (error) throw error;
     return (data ?? []).map(mapDump);
   } catch (err) {
-    if (isTransientDbError(err)) {
+    if (allowLocalFallback() && isTransientDbError(err)) {
       markLocalStoreFallback('reads');
       return local.localGetActiveDumps();
     }
@@ -109,7 +123,7 @@ export async function getDumpById(id: string): Promise<Dump | null> {
     if (error) throw error;
     return data ? mapDump(data) : null;
   } catch (err) {
-    if (isTransientDbError(err)) {
+    if (allowLocalFallback() && isTransientDbError(err)) {
       markLocalStoreFallback('reads');
       return local.localGetDumpById(id);
     }
@@ -128,7 +142,7 @@ export async function insertDump(dump: Dump): Promise<Dump> {
     if (error) throw error;
     return mapDump(data);
   } catch (err) {
-    if (isTransientDbError(err)) {
+    if (allowLocalFallback() && isTransientDbError(err)) {
       markLocalStoreFallback('writes');
       return local.localInsertDump(dump);
     }
@@ -148,7 +162,7 @@ export async function updateDump(id: string, updates: Partial<Dump>): Promise<Du
     if (error) throw error;
     return mapDump(data);
   } catch (err) {
-    if (isTransientDbError(err)) {
+    if (allowLocalFallback() && isTransientDbError(err)) {
       markLocalStoreFallback('writes');
       return local.localUpdateDump(id, updates);
     }
@@ -162,7 +176,7 @@ export async function deleteDump(id: string): Promise<void> {
     const { error } = await getSupabase().from('dumps').delete().eq('id', id);
     if (error) throw error;
   } catch (err) {
-    if (isTransientDbError(err)) {
+    if (allowLocalFallback() && isTransientDbError(err)) {
       markLocalStoreFallback('writes');
       return local.localDeleteDump(id);
     }
@@ -181,7 +195,7 @@ export async function insertReport(report: CitizenReport): Promise<CitizenReport
     if (error) throw error;
     return mapReport(data);
   } catch (err) {
-    if (isTransientDbError(err)) {
+    if (allowLocalFallback() && isTransientDbError(err)) {
       markLocalStoreFallback('writes');
       return local.localInsertReport(report);
     }
@@ -203,7 +217,7 @@ export async function getReportById(id: string): Promise<CitizenReport | null> {
     if (error) throw error;
     return data ? mapReport(data) : null;
   } catch (err) {
-    if (isTransientDbError(err)) {
+    if (allowLocalFallback() && isTransientDbError(err)) {
       markLocalStoreFallback('reads');
       const reports = await local.localGetAllReports();
       return reports.find((r) => r.id === id) ?? null;
@@ -224,7 +238,7 @@ export async function deleteReport(id: string): Promise<CitizenReport | null> {
     if (error) throw error;
     return report;
   } catch (err) {
-    if (isTransientDbError(err)) {
+    if (allowLocalFallback() && isTransientDbError(err)) {
       markLocalStoreFallback('writes');
       await local.localDeleteReport(id);
       return report;
@@ -243,7 +257,7 @@ export async function getAllReports(): Promise<CitizenReport[]> {
     if (error) throw error;
     return (data ?? []).map(mapReport);
   } catch (err) {
-    if (isTransientDbError(err)) {
+    if (allowLocalFallback() && isTransientDbError(err)) {
       markLocalStoreFallback('reads');
       return local.localGetAllReports();
     }
@@ -261,7 +275,7 @@ export async function getAllVerifications(): Promise<VerificationLog[]> {
     if (error) throw error;
     return data ?? [];
   } catch (err) {
-    if (isTransientDbError(err)) {
+    if (allowLocalFallback() && isTransientDbError(err)) {
       markLocalStoreFallback('reads');
       return local.localGetAllVerifications();
     }
@@ -279,7 +293,7 @@ export async function getVerificationsForDump(dumpId: string): Promise<Verificat
     if (error) throw error;
     return data ?? [];
   } catch (err) {
-    if (isTransientDbError(err)) {
+    if (allowLocalFallback() && isTransientDbError(err)) {
       markLocalStoreFallback('reads');
       return local.localGetVerificationsForDump(dumpId);
     }
@@ -309,7 +323,7 @@ export async function hasRecentVote(
     if (error) throw error;
     return (data?.length ?? 0) > 0;
   } catch (err) {
-    if (isTransientDbError(err)) {
+    if (allowLocalFallback() && isTransientDbError(err)) {
       markLocalStoreFallback('reads');
       return local.localHasRecentVote(dumpId, deviceHash, voteType, withinMs);
     }
@@ -328,7 +342,7 @@ export async function insertVerification(vote: VerificationLog): Promise<Verific
     if (error) throw error;
     return data;
   } catch (err) {
-    if (isTransientDbError(err)) {
+    if (allowLocalFallback() && isTransientDbError(err)) {
       markLocalStoreFallback('writes');
       return local.localInsertVerification(vote);
     }
@@ -342,7 +356,7 @@ export async function deleteVerification(id: string): Promise<void> {
     const { error } = await getSupabase().from('verification_logs').delete().eq('id', id);
     if (error) throw error;
   } catch (err) {
-    if (isTransientDbError(err)) {
+    if (allowLocalFallback() && isTransientDbError(err)) {
       markLocalStoreFallback('writes');
       return local.localDeleteVerification(id);
     }
@@ -362,6 +376,9 @@ export async function getFullState() {
 
 export async function ensureSeedData(): Promise<void> {
   if (!isSupabaseConfigured()) {
+    if (!allowLocalFallback()) {
+      throw new Error('Database not configured: set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.');
+    }
     await local.localEnsureSeedData();
     console.log(
       '⚠ In-memory store active — set SUPABASE_SERVICE_ROLE_KEY in .env.local for persistent data.',
@@ -381,6 +398,11 @@ export async function ensureSeedData(): Promise<void> {
       return;
     }
 
+    if (!allowLocalFallback()) {
+      console.log('✓ Supabase connected — database is empty (demo data is never seeded in production).');
+      return;
+    }
+
     const { error: dumpError } = await getSupabase().from('dumps').insert(initialDumps);
     if (dumpError) throw dumpError;
 
@@ -394,7 +416,7 @@ export async function ensureSeedData(): Promise<void> {
 
     console.log('Seeded Supabase with initial civic waste tracker data.');
   } catch (err) {
-    if (isTransientDbError(err)) {
+    if (allowLocalFallback() && isTransientDbError(err)) {
       markLocalStoreFallback('startup');
       await local.localEnsureSeedData();
       return;

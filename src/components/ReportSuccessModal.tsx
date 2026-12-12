@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { CheckCircle2, Camera, MapPin, Truck, Clock, Users, X } from 'lucide-react';
+import { CheckCircle2, Camera, MapPin, Globe, X } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 
 interface ReportSuccessModalProps {
@@ -12,9 +12,7 @@ interface ReportSuccessModalProps {
 const STEPS = [
   { key: 'photo', icon: Camera, delay: 0 },
   { key: 'location', icon: MapPin, delay: 600 },
-  { key: 'sent', icon: Truck, delay: 1200 },
-  { key: 'verification', icon: Clock, delay: 1800 },
-  { key: 'community', icon: Users, delay: 2400 },
+  { key: 'sent', icon: Globe, delay: 1200 },
 ] as const;
 
 export default function ReportSuccessModal({ open, message, onClose }: ReportSuccessModalProps) {
@@ -32,10 +30,8 @@ export default function ReportSuccessModal({ open, message, onClose }: ReportSuc
     const timers = STEPS.map((step, i) =>
       setTimeout(() => setVisibleSteps(i + 1), step.delay),
     );
-    const autoClose = setTimeout(() => onCloseRef.current(), 5500);
     return () => {
       timers.forEach(clearTimeout);
-      clearTimeout(autoClose);
     };
   }, [open]);
 
@@ -43,8 +39,6 @@ export default function ReportSuccessModal({ open, message, onClose }: ReportSuc
     photo: s.stepPhoto,
     location: s.stepLocation,
     sent: s.stepSent,
-    verification: s.stepVerification,
-    community: s.stepCommunity,
   };
 
   return (
