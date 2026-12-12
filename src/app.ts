@@ -2,7 +2,7 @@ import dotenv from 'dotenv';
 import crypto from 'crypto';
 import express from 'express';
 import path from 'path';
-import { Dump, CitizenReport, VerificationLog } from './types';
+import { Dump, VerificationLog } from './types';
 import { getWardForCoord, isAcceptableReportLocation } from './ghmc/ward-lookup';
 import { getConstituencyForCoord, getDistanceMeters, wards, constituencies } from './wards_constituencies';
 import {
@@ -22,11 +22,40 @@ import {
   insertVerification,
   updateDump,
 } from './db/repository';
+import {
+  ValidationError,
+  createRateLimiter,
+  parseComplaintType,
+  parseCoordinate,
+  parseDeviceHash,
+  parseDumpStatus,
+  parseId,
+  parseImageDataUrl,
+  parseSeverity,
+  parseText,
+  parseVoteType,
+  parseWasteType,
+  MAX_ADDRESS_CHARS,
+  MAX_TEXT_CHARS,
+} from './validation';
 
 dotenv.config({ path: '.env.local' });
 dotenv.config();
 
 const app = express();
+app.disable('x-powered-by');
+app.set('trust proxy', 1);
+
+const IS_PRODUCTION = Boolean(process.env.VERCEL) || process.env.NODE_ENV === 'production';
+
+/** Distance within which a new photo is merged straight into an existing site. */
+const AUTO_MERGE_METERS = 40;
+/** Distance within which we ask the citizen whether it is the same site. */
+const SOFT_CATCH_METERS = 75;
+/** A status vote (still there / cleaned) must come from this close to the site. */
+const VOTE_MAX_DISTANCE_METERS = 150;
+/** Adding a photo without changing status may come from a little further away. */
+const EVIDENCE_MAX_DISTANCE_METERS = 500;
 
 export async function bootstrap(): Promise<void> {
   try {
@@ -58,13 +87,36 @@ function setupProductionStatic(): void {
   }
 }
 
-app.use(express.json({ limit: '10mb' }));
+// ── Middleware ─────────────────────────────────────────────────────────────
 
-const MAX_IMAGE_BYTES = 400 * 1024;
+app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'geolocation=(self), camera=(self), microphone=()');
+  next();
+});
 
-function estimateBase64Bytes(dataUrl: string): number {
-  const base64 = dataUrl.includes(',') ? dataUrl.split(',')[1] : dataUrl;
-  return Math.ceil((base64.length * 3) / 4);
+app.use('/api', (_req, res, next) => {
+  res.setHeader('Cache-Control', 'no-store');
+  next();
+});
+
+// 400 KB of image is ~540 KB of base64; leave headroom for the rest of the JSON.
+app.use(express.json({ limit: '1mb' }));
+
+const HOUR_MS = 60 * 60 * 1000;
+const reportLimiter = createRateLimiter(Number(process.env.REPORT_RATE_LIMIT) || 10, HOUR_MS);
+const updateLimiter = createRateLimiter(Number(process.env.UPDATE_RATE_LIMIT) || 30, HOUR_MS);
+const adminLoginLimiter = createRateLimiter(5, 15 * 60 * 1000);
+
+function limit(limiter: (key: string) => boolean, message: string): express.RequestHandler {
+  return (req, res, next) => {
+    if (!limiter(req.ip ?? 'unknown')) {
+      return res.status(429).json({ error: message });
+    }
+    next();
+  };
 }
 
 let bootPromise: Promise<void> | null = null;
@@ -79,25 +131,44 @@ app.use(async (_req, _res, next) => {
 });
 
 function handleDbError(res: express.Response, err: unknown, fallback = 'Database error') {
+  if (err instanceof ValidationError) {
+    return res.status(400).json({ error: err.message });
+  }
   console.error(err);
-  const message = err instanceof Error ? err.message : fallback;
+  // Never leak database internals to the browser in production.
+  const message = !IS_PRODUCTION && err instanceof Error ? err.message : fallback;
   res.status(500).json({ error: message });
 }
 
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD?.trim() || 'cyber-kachra-admin';
+// ── Admin auth ─────────────────────────────────────────────────────────────
+
+/** No default password: if ADMIN_PASSWORD is unset, admin access is disabled. */
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD?.trim() || '';
+const ADMIN_SECRET = process.env.ADMIN_TOKEN_SECRET?.trim() || ADMIN_PASSWORD;
+
+function adminEnabled(): boolean {
+  return ADMIN_PASSWORD.length > 0;
+}
+
+function safeEqual(a: string, b: string): boolean {
+  const ha = crypto.createHash('sha256').update(a).digest();
+  const hb = crypto.createHash('sha256').update(b).digest();
+  return crypto.timingSafeEqual(ha, hb);
+}
 
 function makeAdminToken(): string {
   const payload = String(Date.now());
-  const sig = crypto.createHmac('sha256', ADMIN_PASSWORD).update(payload).digest('hex');
+  const sig = crypto.createHmac('sha256', ADMIN_SECRET).update(payload).digest('hex');
   return `${payload}.${sig}`;
 }
 
 function verifyAdminToken(token: string): boolean {
+  if (!adminEnabled()) return false;
   const [payload, sig] = token.split('.');
   if (!payload || !sig) return false;
   const age = Date.now() - Number(payload);
-  if (!Number.isFinite(age) || age > 24 * 3600 * 1000) return false;
-  const expected = crypto.createHmac('sha256', ADMIN_PASSWORD).update(payload).digest('hex');
+  if (!Number.isFinite(age) || age < 0 || age > 24 * 3600 * 1000) return false;
+  const expected = crypto.createHmac('sha256', ADMIN_SECRET).update(payload).digest('hex');
   try {
     return crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected));
   } catch {
@@ -115,6 +186,11 @@ function requireAdmin(req: express.Request, res: express.Response, next: express
   }
   next();
 }
+
+// ── Shared helpers ─────────────────────────────────────────────────────────
+
+const newId = (prefix: string) =>
+  `${prefix}-${Date.now()}-${crypto.randomBytes(4).toString('hex')}`;
 
 async function applyVoteToDump(
   dump: Dump,
@@ -155,6 +231,48 @@ async function applyVoteToDump(
   }
   return dump;
 }
+
+interface ReportInput {
+  image_url: string;
+  citizen_text: string;
+  severity: string;
+  complaint_type: string;
+  waste_type: string;
+  device_hash: string;
+}
+
+/** Attach a new photo + report to an existing site. */
+async function mergeReportIntoDump(dump: Dump, input: ReportInput): Promise<Dump> {
+  const updatedDump = await updateDump(dump.id, {
+    photos: [...dump.photos, input.image_url],
+    confidence_score: Math.min(100, dump.confidence_score + 5),
+  });
+  await insertReport({
+    id: newId('rep'),
+    dump_id: dump.id,
+    image_url: input.image_url,
+    citizen_text: input.citizen_text,
+    severity: input.severity,
+    complaint_type: input.complaint_type,
+    waste_type: input.waste_type,
+    device_hash: input.device_hash,
+    created_at: new Date().toISOString(),
+  });
+  return updatedDump;
+}
+
+// ── Public API ─────────────────────────────────────────────────────────────
+
+// Health check: reports whether the database is reachable (no internals exposed).
+app.get('/api/health', async (_req, res) => {
+  try {
+    await getActiveDumps();
+    res.json({ ok: true });
+  } catch (err) {
+    console.error('[health] database check failed:', err instanceof Error ? err.message : err);
+    res.status(503).json({ ok: false });
+  }
+});
 
 // 1. GET ALL ACTIVE AND RECENTLY RESOLVED DUMPS
 app.get('/api/dumps', async (_req, res) => {
@@ -198,242 +316,201 @@ app.get('/api/wards', (_req, res) => {
 });
 
 // 2. REPORT / CREATE DUMP WITH SOFT CATCH AND HARD MERGE LOGIC
-app.post('/api/dumps', async (req, res) => {
-  try {
-    const { lat, lng, address_text, image_url, device_hash, citizen_text, severity, complaint_type, waste_type, force_new } = req.body;
-
-    if (!lat || !lng || !image_url || !device_hash) {
-      return res.status(400).json({ error: 'Missing required fields: lat, lng, image_url, device_hash' });
-    }
-
-    const imageBytes = estimateBase64Bytes(image_url);
-    if (imageBytes > MAX_IMAGE_BYTES) {
-      return res.status(400).json({
-        error: 'Photo too large after compression. Please retake closer or choose a smaller image.',
-      });
-    }
-
-    if (!isAcceptableReportLocation(lat, lng)) {
-      return res.status(400).json({ error: 'Reports must be within Greater Hyderabad municipal limits.' });
-    }
-
-    const ward = getWardForCoord(lat, lng);
-    const constituency = getConstituencyForCoord(lat, lng);
-    const activeDumps = await getActiveDumps();
-
-    let closestDump: Dump | null = null;
-    let minDistance = Infinity;
-
-    for (const d of activeDumps) {
-      const dist = getDistanceMeters(lat, lng, d.lat, d.lng);
-      if (dist < minDistance) {
-        minDistance = dist;
-        closestDump = d;
-      }
-    }
-
-    // Hard auto-merge (0 - 40m)
-    if (closestDump && minDistance <= 40 && !force_new) {
-      const updatedPhotos = [...closestDump.photos, image_url];
-      const updatedDump = await updateDump(closestDump.id, {
-        photos: updatedPhotos,
-        confidence_score: Math.min(100, closestDump.confidence_score + 5),
-      });
-
-      const reportId = `rep-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`;
-      await insertReport({
-        id: reportId,
-        dump_id: closestDump.id,
+app.post(
+  '/api/dumps',
+  limit(reportLimiter, 'Too many reports from this network. Please try again later.'),
+  async (req, res) => {
+    try {
+      const body = req.body ?? {};
+      const lat = parseCoordinate(body.lat, 'lat');
+      const lng = parseCoordinate(body.lng, 'lng');
+      const device_hash = parseDeviceHash(body.device_hash);
+      const image_url = parseImageDataUrl(body.image_url);
+      const input: ReportInput = {
         image_url,
-        citizen_text: citizen_text?.trim() || '',
-        severity: severity || 'moderate',
-        complaint_type: complaint_type || 'public_place',
-        waste_type: waste_type || 'mixed',
+        device_hash,
+        citizen_text: parseText(body.citizen_text, MAX_TEXT_CHARS, 'citizen_text'),
+        severity: parseSeverity(body.severity),
+        complaint_type: parseComplaintType(body.complaint_type),
+        waste_type: parseWasteType(body.waste_type),
+      };
+      const address_text = parseText(body.address_text, MAX_ADDRESS_CHARS, 'address_text');
+      const force_new = body.force_new === true;
+      const merge_into = body.merge_into == null ? null : parseId(body.merge_into, 'merge_into');
+
+      if (!isAcceptableReportLocation(lat, lng)) {
+        return res.status(400).json({ error: 'Reports must be within Greater Hyderabad municipal limits.' });
+      }
+
+      // The citizen confirmed "yes, same site": merge into that dump, but only if it is really nearby.
+      if (merge_into) {
+        const target = await getDumpById(merge_into);
+        if (!target || target.status === 'resolved') {
+          return res.status(404).json({ error: 'That site is no longer open. Please submit again.' });
+        }
+        const dist = getDistanceMeters(lat, lng, target.lat, target.lng);
+        if (dist > SOFT_CATCH_METERS) {
+          return res.status(400).json({ error: 'That site is too far from your pin to merge.' });
+        }
+        const merged = await mergeReportIntoDump(target, input);
+        return res.json({
+          action: 'merged_silently',
+          message: `Your photo was added to an existing report ${dist.toFixed(0)}m away. Thank you!`,
+          dump: merged,
+        });
+      }
+
+      const ward = getWardForCoord(lat, lng);
+      const constituency = getConstituencyForCoord(lat, lng);
+      const activeDumps = await getActiveDumps();
+
+      let closestDump: Dump | null = null;
+      let minDistance = Infinity;
+
+      for (const d of activeDumps) {
+        const dist = getDistanceMeters(lat, lng, d.lat, d.lng);
+        if (dist < minDistance) {
+          minDistance = dist;
+          closestDump = d;
+        }
+      }
+
+      // Hard auto-merge (0 - 40m)
+      if (closestDump && minDistance <= AUTO_MERGE_METERS && !force_new) {
+        const merged = await mergeReportIntoDump(closestDump, input);
+        return res.json({
+          action: 'merged_silently',
+          message: `Your photo was added to an existing report ${minDistance.toFixed(0)}m away. Thank you!`,
+          dump: merged,
+        });
+      }
+
+      // Soft catch prompt (40 - 75m)
+      if (closestDump && minDistance > AUTO_MERGE_METERS && minDistance <= SOFT_CATCH_METERS && !force_new) {
+        return res.json({
+          action: 'soft_catch_prompt',
+          distance: minDistance,
+          existing_dump: closestDump,
+          message: `We found an active report ${minDistance.toFixed(0)}m away. Is it the same site?`,
+        });
+      }
+
+      // New creation (> 75m or force_new)
+      const dumpId = newId('dump');
+      const newDump = await insertDump({
+        id: dumpId,
+        lat,
+        lng,
+        address_text: address_text || `Near ${ward.name} Ward, ${constituency.name} Constituency`,
+        ward_id: ward.id,
+        constituency_id: constituency.id,
+        status: 'active',
+        confidence_score: 50,
+        created_at: new Date().toISOString(),
+        resolved_at: null,
+        photos: [image_url],
+      });
+
+      await insertReport({
+        id: newId('rep'),
+        dump_id: dumpId,
+        image_url,
+        citizen_text: input.citizen_text,
+        severity: input.severity,
+        complaint_type: input.complaint_type,
+        waste_type: input.waste_type,
         device_hash,
         created_at: new Date().toISOString(),
       });
 
-      return res.json({
-        action: 'merged_silently',
-        message: `Your photo was added to an existing report ${minDistance.toFixed(0)}m away. Thank you!`,
-        dump: updatedDump,
+      res.json({
+        action: 'created_new',
+        message: 'Your report is now on the public map. Thank you for making Hyderabad cleaner!',
+        dump: newDump,
       });
+    } catch (err) {
+      handleDbError(res, err, 'Failed to create dump report');
     }
+  },
+);
 
-    // Soft catch prompt (40 - 75m)
-    if (closestDump && minDistance > 40 && minDistance <= 75 && !force_new) {
-      console.log(`[report] soft_catch_prompt distance=${minDistance.toFixed(1)}m`);
-      return res.json({
-        action: 'soft_catch_prompt',
-        distance: minDistance,
-        existing_dump: closestDump,
-        message: `We found an active report ${minDistance.toFixed(0)}m away. Is it the same site?`,
-      });
-    }
+// 3. DOCUMENT DUMP — photo + GPS + optional status update (ward member flow)
+app.post(
+  '/api/dumps/:id/document',
+  limit(updateLimiter, 'Too many updates from this network. Please try again later.'),
+  async (req, res) => {
+    try {
+      const id = parseId(req.params.id);
+      const body = req.body ?? {};
+      const image_url = parseImageDataUrl(body.image_url);
+      const device_hash = parseDeviceHash(body.device_hash);
+      const lat = parseCoordinate(body.lat, 'lat');
+      const lng = parseCoordinate(body.lng, 'lng');
+      const vote_type = parseVoteType(body.vote_type);
 
-    // New creation (> 75m or force_new)
-    const dumpId = `dump-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`;
-    const newDump = await insertDump({
-      id: dumpId,
-      lat,
-      lng,
-      address_text: address_text || `Near ${ward.name} Ward, ${constituency.name} Constituency`,
-      ward_id: ward.id,
-      constituency_id: constituency.id,
-      status: 'active',
-      confidence_score: 50,
-      created_at: new Date().toISOString(),
-      resolved_at: null,
-      photos: [image_url],
-    });
-
-    const reportId = `rep-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`;
-    await insertReport({
-      id: reportId,
-      dump_id: dumpId,
-      image_url,
-      citizen_text: citizen_text?.trim() || '',
-      severity: severity || 'moderate',
-      complaint_type: complaint_type || 'public_place',
-      waste_type: waste_type || 'mixed',
-      device_hash,
-      created_at: new Date().toISOString(),
-    });
-
-    res.json({
-      action: 'created_new',
-      message: 'Your complaint was submitted successfully! The community has been notified.',
-      dump: newDump,
-    });
-    console.log(`[report] created_new id=${dumpId} imageKb=${Math.round(imageBytes / 1024)}`);
-  } catch (err) {
-    console.error('[report] failed:', err instanceof Error ? err.message : err);
-    handleDbError(res, err, 'Failed to create dump report');
-  }
-});
-
-// 3. VERIFICATION / VOTE API
-app.post('/api/dumps/:id/vote', async (req, res) => {
-  try {
-    const { id } = req.params;
-    const { vote_type, device_hash } = req.body;
-
-    if (!vote_type || !device_hash) {
-      return res.status(400).json({ error: 'Missing required fields: vote_type, device_hash' });
-    }
-
-    const dump = await getDumpById(id);
-    if (!dump) {
-      return res.status(404).json({ error: 'Dump not found' });
-    }
-
-    if (dump.status === 'resolved') {
-      return res.status(400).json({ error: 'Dump is already resolved and cleaned' });
-    }
-
-    const alreadyVoted = await hasRecentVote(id, device_hash, vote_type, 12 * 3600 * 1000);
-    if (alreadyVoted) {
-      return res.status(400).json({ error: 'You have already submitted this feedback in the last 12 hours.' });
-    }
-
-    const newVote: VerificationLog = {
-      id: `v-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
-      dump_id: id,
-      device_hash,
-      vote_type,
-      created_at: new Date().toISOString(),
-    };
-    await insertVerification(newVote);
-
-    const updatedDump = await applyVoteToDump(dump, id, vote_type);
-    const allVotes = await getVerificationsForDump(id);
-    res.json({
-      message: 'Feedback recorded successfully.',
-      dump: updatedDump,
-      votes_count: allVotes.filter((v) => v.vote_type === 'cleaned').length,
-    });
-  } catch (err) {
-    handleDbError(res, err, 'Failed to record vote');
-  }
-});
-
-// 3b. DOCUMENT DUMP — photo + GPS + optional status update (ward member flow)
-app.post('/api/dumps/:id/document', async (req, res) => {
-  try {
-    const { id } = req.params;
-    const { image_url, lat, lng, device_hash, vote_type } = req.body;
-
-    if (!image_url || !device_hash || lat == null || lng == null) {
-      return res.status(400).json({ error: 'Missing required fields: image_url, lat, lng, device_hash' });
-    }
-
-    const imageBytes = estimateBase64Bytes(image_url);
-    if (imageBytes > MAX_IMAGE_BYTES) {
-      return res.status(400).json({ error: 'Photo too large. Please use a smaller image.' });
-    }
-
-    const dump = await getDumpById(id);
-    if (!dump) {
-      return res.status(404).json({ error: 'Dump not found' });
-    }
-
-    if (dump.status === 'resolved') {
-      return res.status(400).json({ error: 'Dump is already resolved' });
-    }
-
-    const distance = getDistanceMeters(Number(lat), Number(lng), dump.lat, dump.lng);
-    if (distance > 500) {
-      return res.status(400).json({
-        error: `You appear to be ${Math.round(distance)}m from this site. Move closer and enable GPS.`,
-      });
-    }
-
-    const updatedPhotos = [...dump.photos, image_url];
-    let updatedDump = await updateDump(id, { photos: updatedPhotos });
-
-    const reportId = `rep-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`;
-    await insertReport({
-      id: reportId,
-      dump_id: id,
-      image_url,
-      citizen_text: vote_type === 'cleaned'
-        ? 'Cleanup documented on site'
-        : vote_type === 'still_exists'
-          ? 'Dump still present — field verification'
-          : 'Additional site photo',
-      severity: 'moderate',
-      complaint_type: 'public_place',
-      waste_type: 'mixed',
-      device_hash,
-      created_at: new Date().toISOString(),
-    });
-
-    let message = 'Photo added to this dump site.';
-
-    if (vote_type === 'still_exists' || vote_type === 'cleaned') {
-      const alreadyVoted = await hasRecentVote(id, device_hash, vote_type, 12 * 3600 * 1000);
-      if (!alreadyVoted) {
-        await insertVerification({
-          id: `v-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
-          dump_id: id,
-          device_hash,
-          vote_type,
-          created_at: new Date().toISOString(),
-        });
-        updatedDump = await applyVoteToDump(updatedDump, id, vote_type);
-        message = vote_type === 'cleaned'
-          ? 'Cleanup photo submitted. Status set to pending verification.'
-          : 'Confirmed dump still exists. Priority increased.';
-      } else {
-        message = 'Photo added. You already voted on status in the last 12 hours.';
+      const dump = await getDumpById(id);
+      if (!dump) {
+        return res.status(404).json({ error: 'Dump not found' });
       }
-    }
 
-    res.json({ message, dump: updatedDump, distance_m: Math.round(distance) });
-  } catch (err) {
-    handleDbError(res, err, 'Failed to document dump');
-  }
-});
+      if (dump.status === 'resolved') {
+        return res.status(400).json({ error: 'Dump is already resolved' });
+      }
+
+      // Status votes change what the public sees, so they need to come from close to the site.
+      const maxDistance = vote_type ? VOTE_MAX_DISTANCE_METERS : EVIDENCE_MAX_DISTANCE_METERS;
+      const distance = getDistanceMeters(lat, lng, dump.lat, dump.lng);
+      if (distance > maxDistance) {
+        return res.status(400).json({
+          error: `You appear to be ${Math.round(distance)}m from this site. Move within ${maxDistance}m and enable GPS.`,
+        });
+      }
+
+      let updatedDump = await updateDump(id, { photos: [...dump.photos, image_url] });
+
+      await insertReport({
+        id: newId('rep'),
+        dump_id: id,
+        image_url,
+        citizen_text: vote_type === 'cleaned'
+          ? 'Cleanup documented on site'
+          : vote_type === 'still_exists'
+            ? 'Dump still present — field verification'
+            : 'Additional site photo',
+        severity: 'moderate',
+        complaint_type: 'public_place',
+        waste_type: 'mixed',
+        device_hash,
+        created_at: new Date().toISOString(),
+      });
+
+      let message = 'Photo added to this dump site.';
+
+      if (vote_type) {
+        const alreadyVoted = await hasRecentVote(id, device_hash, vote_type, 12 * 3600 * 1000);
+        if (!alreadyVoted) {
+          await insertVerification({
+            id: newId('v'),
+            dump_id: id,
+            device_hash,
+            vote_type,
+            created_at: new Date().toISOString(),
+          });
+          updatedDump = await applyVoteToDump(updatedDump, id, vote_type);
+          message = vote_type === 'cleaned'
+            ? 'Cleanup photo submitted. Status set to pending verification.'
+            : 'Confirmed dump still exists. Priority increased.';
+        } else {
+          message = 'Photo added. You already voted on status in the last 12 hours.';
+        }
+      }
+
+      res.json({ message, dump: updatedDump, distance_m: Math.round(distance) });
+    } catch (err) {
+      handleDbError(res, err, 'Failed to document dump');
+    }
+  },
+);
 
 // Unified Stats Endpoint
 app.get('/api/stats', async (_req, res) => {
@@ -478,10 +555,17 @@ app.get('/api/stats', async (_req, res) => {
   }
 });
 
-// Admin endpoints
+// ── Admin API ──────────────────────────────────────────────────────────────
+
 app.post('/api/admin/login', (req, res) => {
+  if (!adminEnabled()) {
+    return res.status(503).json({ error: 'Admin access is not configured.' });
+  }
+  if (!adminLoginLimiter(req.ip ?? 'unknown')) {
+    return res.status(429).json({ error: 'Too many attempts. Try again in 15 minutes.' });
+  }
   const { password } = req.body ?? {};
-  if (password !== ADMIN_PASSWORD) {
+  if (typeof password !== 'string' || !safeEqual(password, ADMIN_PASSWORD)) {
     return res.status(401).json({ error: 'Invalid admin password' });
   }
   res.json({ token: makeAdminToken() });
@@ -498,8 +582,8 @@ app.get('/api/admin/data', requireAdmin, async (_req, res) => {
 
 app.put('/api/admin/dumps/:id', requireAdmin, async (req, res) => {
   try {
-    const { id } = req.params;
-    const { status, confidence_score, address_text } = req.body;
+    const id = parseId(req.params.id);
+    const { status, confidence_score, address_text } = req.body ?? {};
 
     const dump = await getDumpById(id);
     if (!dump) {
@@ -507,17 +591,21 @@ app.put('/api/admin/dumps/:id', requireAdmin, async (req, res) => {
     }
 
     const updates: Partial<Dump> = {};
-    if (status) {
-      updates.status = status;
-      updates.resolved_at = status === 'resolved'
+    if (status !== undefined && status !== null && status !== '') {
+      const parsed = parseDumpStatus(status);
+      updates.status = parsed;
+      updates.resolved_at = parsed === 'resolved'
         ? dump.resolved_at || new Date().toISOString()
         : null;
     }
-    if (typeof confidence_score === 'number') {
-      updates.confidence_score = Math.max(0, Math.min(100, confidence_score));
+    if (confidence_score !== undefined) {
+      if (typeof confidence_score !== 'number' || !Number.isFinite(confidence_score)) {
+        throw new ValidationError('confidence_score must be a number');
+      }
+      updates.confidence_score = Math.max(0, Math.min(100, Math.round(confidence_score)));
     }
     if (address_text !== undefined) {
-      updates.address_text = address_text;
+      updates.address_text = parseText(address_text, MAX_ADDRESS_CHARS, 'address_text');
     }
 
     const updatedDump = await updateDump(id, updates);
@@ -529,7 +617,7 @@ app.put('/api/admin/dumps/:id', requireAdmin, async (req, res) => {
 
 app.delete('/api/admin/dumps/:id', requireAdmin, async (req, res) => {
   try {
-    const { id } = req.params;
+    const id = parseId(req.params.id);
     const dump = await getDumpById(id);
     if (!dump) {
       return res.status(404).json({ error: 'Dump not found' });
@@ -544,7 +632,7 @@ app.delete('/api/admin/dumps/:id', requireAdmin, async (req, res) => {
 
 app.delete('/api/admin/reports/:id', requireAdmin, async (req, res) => {
   try {
-    const { id } = req.params;
+    const id = parseId(req.params.id);
     const report = await deleteReport(id);
     if (!report) {
       return res.status(404).json({ error: 'Report not found' });
@@ -552,10 +640,7 @@ app.delete('/api/admin/reports/:id', requireAdmin, async (req, res) => {
 
     const dump = await getDumpById(report.dump_id);
     if (dump) {
-      let photos = dump.photos.filter((p) => p !== report.image_url);
-      if (photos.length === 0) {
-        photos = ['https://images.unsplash.com/photo-1611284446314-60a58ac0deb9?auto=format&fit=crop&w=600&q=80'];
-      }
+      const photos = dump.photos.filter((p) => p !== report.image_url);
       await updateDump(dump.id, { photos });
     }
 
@@ -567,12 +652,26 @@ app.delete('/api/admin/reports/:id', requireAdmin, async (req, res) => {
 
 app.delete('/api/admin/verifications/:id', requireAdmin, async (req, res) => {
   try {
-    const { id } = req.params;
+    const id = parseId(req.params.id);
     await deleteVerification(id);
     res.json({ message: 'Verification log deleted' });
   } catch (err) {
     handleDbError(res, err, 'Failed to delete verification');
   }
+});
+
+// Unknown API routes get JSON, not the SPA shell.
+app.use('/api', (_req, res) => {
+  res.status(404).json({ error: 'Not found' });
+});
+
+// Malformed JSON, oversized bodies and other middleware errors.
+app.use((err: unknown, _req: express.Request, res: express.Response, next: express.NextFunction) => {
+  if (res.headersSent) return next(err);
+  const status = (err as { status?: number })?.status;
+  if (status === 413) return res.status(413).json({ error: 'Request too large.' });
+  if (status === 400) return res.status(400).json({ error: 'Malformed request.' });
+  handleDbError(res, err, 'Something went wrong. Please try again.');
 });
 
 function getConstituencyStats(dumps: Dump[]) {

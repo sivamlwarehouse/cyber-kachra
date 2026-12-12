@@ -15,11 +15,9 @@ export function createSupabaseClient(url: string, key: string): SupabaseClient {
   return createClient(url, key, serverClientOptions());
 }
 
+/** Server-side access uses the service role only; never fall back to the public anon key. */
 function envKey(): string | undefined {
-  const key =
-    process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ||
-    process.env.SUPABASE_ANON_KEY?.trim();
-  return key || undefined;
+  return process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() || undefined;
 }
 
 export function isSupabaseConfigured(): boolean {

@@ -80,23 +80,29 @@ export default function DumpUpdateSheet({
     setSubmitting(true);
     setSubmitError(null);
 
-    let lat = coords?.lat ?? dump.lat;
-    let lng = coords?.lng ?? dump.lng;
-
-    if (!coords) {
+    // Updates must come from the person's real position. Never fall back to the dump's own
+    // coordinates: that would make every update look like it was made on site.
+    let lat: number;
+    let lng: number;
+    if (coords) {
+      lat = coords.lat;
+      lng = coords.lng;
+    } else {
       const gps = await requestDeviceLocation();
       if (!gps.ok) {
         const errGps = gps as { ok: false, error: string, permissionDenied?: boolean };
         setGpsError(errGps.error === 'PERMISSION_DENIED'
           ? 'Location blocked. Enable location in browser settings.'
           : errGps.error || 'Could not read GPS.');
-      } else {
-        lat = gps.rawLat;
-        lng = gps.rawLng;
-        setCoords({ lat, lng });
-        if (gps.outOfBounds) {
-          setGpsError('Note: Location is outside Greater Hyderabad.');
-        }
+        setSubmitError('We need your GPS location to confirm you are at this site. Enable location and try again.');
+        setSubmitting(false);
+        return;
+      }
+      lat = gps.rawLat;
+      lng = gps.rawLng;
+      setCoords({ lat, lng });
+      if (gps.outOfBounds) {
+        setGpsError('Note: Location is outside Greater Hyderabad.');
       }
     }
 
@@ -198,7 +204,7 @@ export default function DumpUpdateSheet({
                     {coords.lat.toFixed(5)}°N, {coords.lng.toFixed(5)}°E
                   </p>
                 ) : (
-                  <p className="text-[11px] text-[#7A7872]">Tap to share GPS (required on mobile)</p>
+                  <p className="text-[11px] text-[#7A7872]">Tap to share GPS (required to submit)</p>
                 )}
               </div>
               <button

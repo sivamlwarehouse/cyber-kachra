@@ -135,9 +135,14 @@ export default function MapContainer({
     }).setView(HYDERABAD_CENTER, 12);
 
     // Add Premium Dark or Light tile layer
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+    // Tile provider is configurable. The OSM default works out of the box but its usage policy
+    // does not allow heavy production traffic: set VITE_TILE_URL to a keyed provider before launch.
+    const tileUrl = import.meta.env.VITE_TILE_URL || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+    const tileAttribution =
+      import.meta.env.VITE_TILE_ATTRIBUTION || '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+    L.tileLayer(tileUrl, {
       maxZoom: 19,
-      attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
+      attribution: tileAttribution,
     }).addTo(map);
 
     L.control.zoom({

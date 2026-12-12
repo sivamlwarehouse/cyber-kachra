@@ -162,7 +162,7 @@ export default function DumpDetailDrawer({
               Municipal Jurisdiction
             </span>
             <span className="text-xs font-bold text-natural-heading">
-              Ward {ward?.ward_number || "93"}: {ward?.name || "Banjara Hills"}
+              {ward ? `Ward ${ward.ward_number}: ${ward.name}` : 'Ward not identified'}
             </span>
             {ward && (
               <div className="text-[10px] mt-1.5 flex flex-col gap-0.5">

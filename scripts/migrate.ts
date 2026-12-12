@@ -5,10 +5,13 @@ import dotenv from 'dotenv';
 dotenv.config({ path: '.env.local' });
 dotenv.config();
 
-const PROJECT_REF = process.env.SUPABASE_PROJECT_REF || 'shdifakkhpebhpblyxri';
+const PROJECT_REF = process.env.SUPABASE_PROJECT_REF;
 const ACCESS_TOKEN = process.env.SUPABASE_ACCESS_TOKEN;
 
 async function runSql(query: string): Promise<void> {
+  if (!PROJECT_REF) {
+    throw new Error('SUPABASE_PROJECT_REF is required to run migrations.');
+  }
   if (!ACCESS_TOKEN) {
     throw new Error('SUPABASE_ACCESS_TOKEN is required to run migrations.');
   }
