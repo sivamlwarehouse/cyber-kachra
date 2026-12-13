@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {
   ValidationError,
   createRateLimiter,
+  decodeImageDataUrl,
+  parseLocationSource,
   parseCoordinate,
   parseDeviceHash,
   parseDumpStatus,
@@ -70,4 +72,18 @@ test('rate limiter: blocks after the limit and resets after the window', () => {
   assert.equal(allow('ip', 30), false);
   assert.ok(allow('other', 30));
   assert.ok(allow('ip', 1001));
+});
+
+test('decodeImageDataUrl returns the mime type and the exact bytes', () => {
+  const { mime, buffer } = decodeImageDataUrl(tinyJpeg);
+  assert.equal(mime, 'image/jpeg');
+  assert.deepEqual([...buffer.subarray(0, 3)], [0xff, 0xd8, 0xff]);
+  assert.throws(() => decodeImageDataUrl('data:text/html;base64,PGI+'), ValidationError);
+});
+
+test('location source: only an explicit "device" counts as GPS', () => {
+  assert.equal(parseLocationSource('device'), 'device');
+  assert.equal(parseLocationSource('manual'), 'manual');
+  assert.equal(parseLocationSource(undefined), 'manual');
+  assert.equal(parseLocationSource('gps; drop table'), 'manual');
 });

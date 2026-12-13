@@ -8,7 +8,6 @@ interface DumpDetailDrawerProps {
   dump: Dump;
   ward: Ward | undefined;
   constituency: Constituency | undefined;
-  deviceHash: string;
   onClose: () => void;
   onDumpUpdated: (dump: Dump, message: string) => void;
 }
@@ -17,7 +16,6 @@ export default function DumpDetailDrawer({
   dump,
   ward,
   constituency,
-  deviceHash,
   onClose,
   onDumpUpdated,
 }: DumpDetailDrawerProps) {
@@ -231,7 +229,6 @@ export default function DumpDetailDrawer({
       {updateAction && (
         <DumpUpdateSheet
           dump={dump}
-          deviceHash={deviceHash}
           initialAction={updateAction}
           onClose={() => setUpdateAction(null)}
           onSuccess={(message, updatedDump) => {

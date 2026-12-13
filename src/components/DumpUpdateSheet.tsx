@@ -5,12 +5,12 @@ import {
 import { Dump } from '../types';
 import { compressImageFile } from '../utils/compress-image';
 import { requestDeviceLocation } from '../utils/geolocation';
+import { postAsContributor } from '../contributor';
 
 export type DumpUpdateAction = 'still_exists' | 'cleaned' | 'evidence';
 
 interface DumpUpdateSheetProps {
   dump: Dump;
-  deviceHash: string;
   initialAction?: DumpUpdateAction;
   onClose: () => void;
   onSuccess: (message: string, dump: Dump) => void;
@@ -18,7 +18,6 @@ interface DumpUpdateSheetProps {
 
 export default function DumpUpdateSheet({
   dump,
-  deviceHash,
   initialAction = 'cleaned',
   onClose,
   onSuccess,
@@ -107,16 +106,11 @@ export default function DumpUpdateSheet({
     }
 
     try {
-      const res = await fetch(`/api/dumps/${dump.id}/document`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          image_url: image,
-          lat,
-          lng,
-          device_hash: deviceHash,
-          vote_type: action === 'evidence' ? null : action,
-        }),
+      const res = await postAsContributor(`/api/dumps/${dump.id}/document`, {
+        image_url: image,
+        lat,
+        lng,
+        vote_type: action === 'evidence' ? null : action,
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {

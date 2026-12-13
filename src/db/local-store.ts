@@ -1,4 +1,4 @@
-import { CitizenReport, Dump, VerificationLog } from '../types';
+import { CitizenReport, Dump, EventRecord, VerificationLog } from '../types';
 import { initialDumps, initialReports, initialVerifications } from './seed-data';
 
 export interface DBState {
@@ -6,6 +6,9 @@ export interface DBState {
   reports: CitizenReport[];
   verifications: VerificationLog[];
 }
+
+const events: EventRecord[] = [];
+const contributors = new Map<string, { created_at: string; last_seen_at: string }>();
 
 const state: DBState = {
   dumps: structuredClone(initialDumps),
@@ -104,4 +107,23 @@ export async function localGetFullState(): Promise<DBState> {
 
 export async function localEnsureSeedData(): Promise<void> {
   // In-memory store is pre-seeded on startup.
+}
+
+export async function localInsertEvent(event: EventRecord): Promise<void> {
+  events.push(event);
+}
+
+export async function localGetEvents(entity: string, entityId: string, limit: number): Promise<EventRecord[]> {
+  return events
+    .filter((e) => e.entity === entity && e.entity_id === entityId)
+    .sort((a, b) => a.created_at.localeCompare(b.created_at))
+    .slice(-limit);
+}
+
+export async function localUpsertContributor(id: string, createdAt: string): Promise<void> {
+  const existing = contributors.get(id);
+  contributors.set(id, {
+    created_at: existing?.created_at ?? createdAt,
+    last_seen_at: new Date().toISOString(),
+  });
 }

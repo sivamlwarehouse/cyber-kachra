@@ -30,6 +30,7 @@ interface ReportDrawerProps {
     image_url: string;
     force_new?: boolean;
     merge_into?: string;
+    location_source?: 'device' | 'manual';
   }) => Promise<{
     action?: string;
     message?: string;
@@ -40,7 +41,8 @@ interface ReportDrawerProps {
   } | null>;
 }
 
-const STEPS = ['location', 'photo', 'details', 'review'] as const;
+// Photo first: the photo is the evidence; location follows from the phone's GPS, details are optional.
+const STEPS = ['photo', 'location', 'details', 'review'] as const;
 type Step = typeof STEPS[number];
 
 function FieldLabel({ children, required }: { children: React.ReactNode; required?: boolean }) {
@@ -64,7 +66,7 @@ export default function ReportDrawer({
   const { t } = useLanguage();
   const tr = t.report;
 
-  const [step, setStep] = useState<Step>('location');
+  const [step, setStep] = useState<Step>('photo');
   const [image, setImage] = useState<string | null>(null);
   const [addressText, setAddressText] = useState(initialAddressText);
   const [citizenText, setCitizenText] = useState('');
@@ -157,6 +159,8 @@ export default function ReportDrawer({
       const result = await compressImageFile(file);
       setImage(result.dataUrl);
       setPhotoSizeKb(result.sizeKb);
+      // Photo first: ask for the phone's GPS right away so the location step is already filled in.
+      if (!reportCoords && !gpsLoading) void handleGpsRequest();
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : 'Could not process photo.');
       setImage(null);
@@ -168,7 +172,7 @@ export default function ReportDrawer({
   };
 
   const resetForm = () => {
-    setStep('location');
+    setStep('photo');
     setImage(null);
     setAddressText('');
     setCitizenText('');
@@ -197,6 +201,7 @@ export default function ReportDrawer({
         image_url: image,
         force_new: forceNew,
         merge_into: mergeInto,
+        location_source: locationSource,
       });
 
       if (!response) {
@@ -225,10 +230,9 @@ export default function ReportDrawer({
   };
 
   const canProceed = () => {
-    if (step === 'location') return Boolean(reportCoords && addressText.trim());
+    if (step === 'location') return Boolean(reportCoords);
     if (step === 'photo') return Boolean(image);
-    if (step === 'details') return Boolean(citizenText.trim());
-    return true;
+    return true; // details are optional
   };
 
   const handleCategorySelect = (cat: ComplaintCategory) => {
@@ -415,7 +419,7 @@ export default function ReportDrawer({
                 </div>
               )}
               <div className="flex flex-col gap-1">
-                <FieldLabel required>{tr.landmarkLabel}</FieldLabel>
+                <FieldLabel>{tr.landmarkLabel}</FieldLabel>
                 <input
                   type="text"
                   value={addressText}
@@ -475,7 +479,7 @@ export default function ReportDrawer({
           {step === 'details' && (
             <div className="flex flex-col gap-3">
               <div className="flex flex-col gap-1">
-                <FieldLabel required>{tr.describeLabel}</FieldLabel>
+                <FieldLabel>{tr.describeLabel}</FieldLabel>
                 <textarea
                   value={citizenText}
                   onChange={(e) => setCitizenText(e.target.value)}
@@ -487,7 +491,7 @@ export default function ReportDrawer({
               </div>
 
               <div className="flex flex-col gap-2">
-                <FieldLabel required>{tr.howBad}</FieldLabel>
+                <FieldLabel>{tr.howBad}</FieldLabel>
                 <div className="grid grid-cols-2 gap-2">
                   {SEVERITY_OPTIONS.map((key) => {
                     const selected = severity === key;
@@ -511,7 +515,7 @@ export default function ReportDrawer({
               </div>
 
               <div className="flex flex-col gap-2">
-                <FieldLabel required>{tr.complaintType}</FieldLabel>
+                <FieldLabel>{tr.complaintType}</FieldLabel>
                 <div className="grid grid-cols-2 gap-1.5">
                   {COMPLAINT_CATEGORIES.map((cat) => (
                     <button
@@ -550,7 +554,7 @@ export default function ReportDrawer({
               </div>
 
               <div className="flex flex-col gap-2">
-                <FieldLabel required>{tr.wasteType}</FieldLabel>
+                <FieldLabel>{tr.wasteType}</FieldLabel>
                 <div className="flex flex-wrap gap-1.5">
                   {WASTE_TYPE_OPTIONS.map((key) => (
                     <button

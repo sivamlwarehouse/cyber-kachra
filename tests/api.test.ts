@@ -11,9 +11,13 @@ delete process.env.VERCEL;
 process.env.NODE_ENV = 'test';
 process.env.REPORT_RATE_LIMIT = '1000';
 process.env.UPDATE_RATE_LIMIT = '1000';
+process.env.REGISTER_RATE_LIMIT = '1000';
+// These tests exercise the report flow itself, so identities count immediately.
+process.env.CONTRIBUTOR_TRUST_HOURS = '0';
 
 let server: Server;
 let base = '';
+let device = '';
 
 before(async () => {
   const { default: app } = await import('../src/app');
@@ -21,6 +25,7 @@ before(async () => {
     server = app.listen(0, '127.0.0.1', () => resolve());
   });
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  device = await newToken();
 });
 
 after(() => {
@@ -28,10 +33,14 @@ after(() => {
 });
 
 const photo = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
-const device = 'citizen-test-device-0001';
 // Open ground in the north-east of the map, away from the seed data.
 const LAT = 17.5;
 const LNG = 78.55;
+async function newToken(): Promise<string> {
+  const res = await fetch(base + '/api/contributors', { method: 'POST' });
+  assert.equal(res.status, 201);
+  return ((await res.json()) as { contributor_token: string }).contributor_token;
+}
 const metresNorth = (m: number) => LAT + m / 111_320;
 
 async function post(path: string, body: unknown) {
@@ -47,7 +56,7 @@ const report = (over: Record<string, unknown> = {}) => ({
   lat: LAT,
   lng: LNG,
   image_url: photo,
-  device_hash: device,
+  contributor_token: device,
   citizen_text: 'test pile',
   ...over,
 });
@@ -59,7 +68,7 @@ test('health endpoint reports the database is reachable', async () => {
 
 test('rejects reports with bad input', async () => {
   assert.equal((await post('/api/dumps', report({ image_url: 'https://evil.example/x.gif' }))).status, 400);
-  assert.equal((await post('/api/dumps', report({ device_hash: 'x' }))).status, 400);
+  assert.equal((await post('/api/dumps', report({ contributor_token: 'x' }))).status, 401);
   assert.equal((await post('/api/dumps', report({ lat: 'north' }))).status, 400);
   assert.equal((await post('/api/dumps', report({ severity: 'huge' }))).status, 400);
   assert.equal((await post('/api/dumps', report({ lat: 10, lng: 10 }))).status, 400);
@@ -72,14 +81,14 @@ test('new report, soft catch, "same site" merge and "different site" all work', 
   const id = first.body.dump.id as string;
 
   // 55 m away: the server asks whether it is the same site.
-  const near = await post('/api/dumps', report({ lat: metresNorth(55), device_hash: 'citizen-test-device-0002' }));
+  const near = await post('/api/dumps', report({ lat: metresNorth(55), contributor_token: await newToken() }));
   assert.equal(near.body.action, 'soft_catch_prompt');
   assert.equal(near.body.existing_dump.id, id);
 
   // Answering "yes" must merge. This used to loop forever.
   const merged = await post(
     '/api/dumps',
-    report({ lat: metresNorth(55), device_hash: 'citizen-test-device-0002', merge_into: id }),
+    report({ lat: metresNorth(55), merge_into: id }),
   );
   assert.equal(merged.status, 200);
   assert.equal(merged.body.action, 'merged_silently');
@@ -89,7 +98,7 @@ test('new report, soft catch, "same site" merge and "different site" all work', 
   // "No, different site" creates a new one.
   const separate = await post(
     '/api/dumps',
-    report({ lat: metresNorth(55), device_hash: 'citizen-test-device-0003', force_new: true }),
+    report({ lat: metresNorth(55), contributor_token: await newToken(), force_new: true }),
   );
   assert.equal(separate.body.action, 'created_new');
   assert.notEqual(separate.body.dump.id, id);
@@ -106,7 +115,7 @@ test('status votes need GPS close to the site; far-away votes are rejected', asy
   const created = await post('/api/dumps', report({ lat: 17.45, lng: 78.58 }));
   const id = created.body.dump.id as string;
   const doc = (lat: number, vote_type: string | null, hash = device) =>
-    post(`/api/dumps/${id}/document`, { image_url: photo, lat, lng: 78.58, device_hash: hash, vote_type });
+    post(`/api/dumps/${id}/document`, { image_url: photo, lat, lng: 78.58, contributor_token: hash, vote_type });
 
   assert.equal((await doc(17.46, 'cleaned')).status, 400); // ~1.1 km
   assert.equal((await doc(17.4529, 'cleaned')).status, 400); // ~320 m: too far for a status vote
@@ -122,7 +131,7 @@ test('three fake device ids from far away cannot resolve a site', async () => {
       image_url: photo,
       lat: 17.3,
       lng: 78.3,
-      device_hash: `citizen-fake-device-000${n}`,
+      contributor_token: await newToken(),
       vote_type: 'cleaned',
     });
     assert.equal(r.status, 400);
@@ -132,7 +141,7 @@ test('three fake device ids from far away cannot resolve a site', async () => {
 });
 
 test('the old unauthenticated vote endpoint is gone', async () => {
-  const res = await post('/api/dumps/dump-1/vote', { vote_type: 'cleaned', device_hash: device });
+  const res = await post('/api/dumps/dump-1/vote', { vote_type: 'cleaned', contributor_token: device });
   assert.equal(res.status, 404);
 });
 
