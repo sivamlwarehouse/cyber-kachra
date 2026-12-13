@@ -1,0 +1,2854 @@
+{
+ "generated_at": "2026-12-13T14:53:36.699Z",
+ "status": "DRAFT - unverified; human review required before use",
+ "source": "Esri India Living Atlas, Telangana Assembly Boundaries 2023 (no stated license or provenance)",
+ "thresholds": {
+  "ok_share": 0.9
+ },
+ "summary": {
+  "wards_with_polygon": 145,
+  "ok": 69,
+  "review": 76,
+  "wards_without_polygon": [
+   3,
+   4,
+   11,
+   13,
+   31,
+   113
+  ],
+  "wards_with_duplicate_polygons": [
+   37
+  ],
+  "constituencies_used": 26
+ },
+ "wards": [
+  {
+   "ward_number": 1,
+   "ward_name": "Kapra",
+   "zone": "East Zone",
+   "osm_id": "relation/7849497",
+   "sample_points": 281,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 59%"
+   ],
+   "proposed": {
+    "code": 44,
+    "name": "Malkajgiri",
+    "share": 0.587
+   },
+   "runner_up": {
+    "code": 43,
+    "name": "Medchal",
+    "share": 0.413
+   }
+  },
+  {
+   "ward_number": 2,
+   "ward_name": "Dr A S Rao Nagar",
+   "zone": "East Zone",
+   "osm_id": "relation/7849545",
+   "sample_points": 463,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 43,
+    "name": "Medchal",
+    "share": 0.981
+   },
+   "runner_up": {
+    "code": 44,
+    "name": "Malkajgiri",
+    "share": 0.019
+   }
+  },
+  {
+   "ward_number": 5,
+   "ward_name": "Mallapur",
+   "zone": "East Zone",
+   "osm_id": "relation/7849614",
+   "sample_points": 521,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 47,
+    "name": "Uppal",
+    "share": 0.969
+   },
+   "runner_up": {
+    "code": 43,
+    "name": "Medchal",
+    "share": 0.031
+   }
+  },
+  {
+   "ward_number": 6,
+   "ward_name": "Nacharam",
+   "zone": "East Zone",
+   "osm_id": "relation/7849315",
+   "sample_points": 278,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 47,
+    "name": "Uppal",
+    "share": 0.906
+   },
+   "runner_up": {
+    "code": 70,
+    "name": "Secunderabad",
+    "share": 0.094
+   }
+  },
+  {
+   "ward_number": 7,
+   "ward_name": "Chilka Nagar",
+   "zone": "East Zone",
+   "osm_id": "relation/7850095",
+   "sample_points": 280,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 75%"
+   ],
+   "proposed": {
+    "code": 43,
+    "name": "Medchal",
+    "share": 0.75
+   },
+   "runner_up": {
+    "code": 47,
+    "name": "Uppal",
+    "share": 0.25
+   }
+  },
+  {
+   "ward_number": 8,
+   "ward_name": "Habsiguda",
+   "zone": "East Zone",
+   "osm_id": "relation/7852446",
+   "sample_points": 382,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 90%"
+   ],
+   "proposed": {
+    "code": 47,
+    "name": "Uppal",
+    "share": 0.898
+   },
+   "runner_up": {
+    "code": 70,
+    "name": "Secunderabad",
+    "share": 0.058
+   }
+  },
+  {
+   "ward_number": 9,
+   "ward_name": "Ramanthapur",
+   "zone": "East Zone",
+   "osm_id": "relation/7852447",
+   "sample_points": 268,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 83%"
+   ],
+   "proposed": {
+    "code": 47,
+    "name": "Uppal",
+    "share": 0.825
+   },
+   "runner_up": {
+    "code": 49,
+    "name": "Lal Bahadur Nagar",
+    "share": 0.131
+   }
+  },
+  {
+   "ward_number": 10,
+   "ward_name": "Uppal",
+   "zone": "East Zone",
+   "osm_id": "relation/7850118",
+   "sample_points": 331,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 67%"
+   ],
+   "proposed": {
+    "code": 47,
+    "name": "Uppal",
+    "share": 0.668
+   },
+   "runner_up": {
+    "code": 43,
+    "name": "Medchal",
+    "share": 0.332
+   }
+  },
+  {
+   "ward_number": 12,
+   "ward_name": "Mansoorabad",
+   "zone": "East Zone",
+   "osm_id": "relation/7850180",
+   "sample_points": 628,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 89%"
+   ],
+   "proposed": {
+    "code": 48,
+    "name": "Ibrahimpatnam",
+    "share": 0.885
+   },
+   "runner_up": {
+    "code": 49,
+    "name": "Lal Bahadur Nagar",
+    "share": 0.115
+   }
+  },
+  {
+   "ward_number": 14,
+   "ward_name": "BN Reddy Nagar",
+   "zone": "East Zone",
+   "osm_id": "relation/7850230",
+   "sample_points": 357,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 78%"
+   ],
+   "proposed": {
+    "code": 48,
+    "name": "Ibrahimpatnam",
+    "share": 0.779
+   },
+   "runner_up": {
+    "code": 50,
+    "name": "Maheshwaram",
+    "share": 0.221
+   }
+  },
+  {
+   "ward_number": 15,
+   "ward_name": "Vanasthalipuram",
+   "zone": "East Zone",
+   "osm_id": "relation/7850268",
+   "sample_points": 292,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 54%"
+   ],
+   "proposed": {
+    "code": 49,
+    "name": "Lal Bahadur Nagar",
+    "share": 0.541
+   },
+   "runner_up": {
+    "code": 48,
+    "name": "Ibrahimpatnam",
+    "share": 0.452
+   }
+  },
+  {
+   "ward_number": 16,
+   "ward_name": "Hasthinapuram",
+   "zone": "Unknown Zone",
+   "osm_id": "relation/7850229",
+   "sample_points": 350,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 60%"
+   ],
+   "proposed": {
+    "code": 50,
+    "name": "Maheshwaram",
+    "share": 0.6
+   },
+   "runner_up": {
+    "code": 49,
+    "name": "Lal Bahadur Nagar",
+    "share": 0.394
+   }
+  },
+  {
+   "ward_number": 17,
+   "ward_name": "Champapet",
+   "zone": "South Zone",
+   "osm_id": "relation/7861522",
+   "sample_points": 580,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 89%"
+   ],
+   "proposed": {
+    "code": 49,
+    "name": "Lal Bahadur Nagar",
+    "share": 0.888
+   },
+   "runner_up": {
+    "code": 68,
+    "name": "Yakutpura",
+    "share": 0.084
+   }
+  },
+  {
+   "ward_number": 18,
+   "ward_name": "Lingojiguda",
+   "zone": "East Zone",
+   "osm_id": "relation/7861520",
+   "sample_points": 334,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 49,
+    "name": "Lal Bahadur Nagar",
+    "share": 0.916
+   },
+   "runner_up": {
+    "code": 68,
+    "name": "Yakutpura",
+    "share": 0.084
+   }
+  },
+  {
+   "ward_number": 19,
+   "ward_name": "Saroornagar",
+   "zone": "East Zone",
+   "osm_id": "relation/7861519",
+   "sample_points": 310,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 49,
+    "name": "Lal Bahadur Nagar",
+    "share": 1
+   },
+   "runner_up": null
+  },
+  {
+   "ward_number": 20,
+   "ward_name": "RK Puram",
+   "zone": "East Zone",
+   "osm_id": "relation/7852364",
+   "sample_points": 342,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 49,
+    "name": "Lal Bahadur Nagar",
+    "share": 0.936
+   },
+   "runner_up": {
+    "code": 47,
+    "name": "Uppal",
+    "share": 0.064
+   }
+  },
+  {
+   "ward_number": 21,
+   "ward_name": "Kothapet",
+   "zone": "East Zone",
+   "osm_id": "relation/7852365",
+   "sample_points": 504,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 74%"
+   ],
+   "proposed": {
+    "code": 47,
+    "name": "Uppal",
+    "share": 0.736
+   },
+   "runner_up": {
+    "code": 49,
+    "name": "Lal Bahadur Nagar",
+    "share": 0.264
+   }
+  },
+  {
+   "ward_number": 22,
+   "ward_name": "Chaitanyapuri",
+   "zone": "East Zone",
+   "osm_id": "relation/7861518",
+   "sample_points": 327,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 78%"
+   ],
+   "proposed": {
+    "code": 49,
+    "name": "Lal Bahadur Nagar",
+    "share": 0.783
+   },
+   "runner_up": {
+    "code": 47,
+    "name": "Uppal",
+    "share": 0.19
+   }
+  },
+  {
+   "ward_number": 23,
+   "ward_name": "Gaddiannaram",
+   "zone": "East Zone",
+   "osm_id": "relation/7861517",
+   "sample_points": 370,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 49,
+    "name": "Lal Bahadur Nagar",
+    "share": 0.984
+   },
+   "runner_up": {
+    "code": 68,
+    "name": "Yakutpura",
+    "share": 0.016
+   }
+  },
+  {
+   "ward_number": 24,
+   "ward_name": "Saidabad",
+   "zone": "South Zone",
+   "osm_id": "relation/7861524",
+   "sample_points": 311,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 68,
+    "name": "Yakutpura",
+    "share": 0.945
+   },
+   "runner_up": {
+    "code": 58,
+    "name": "Malakpet",
+    "share": 0.055
+   }
+  },
+  {
+   "ward_number": 25,
+   "ward_name": "Moosarambagh",
+   "zone": "South Zone",
+   "osm_id": "relation/7861525",
+   "sample_points": 273,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 40%"
+   ],
+   "proposed": {
+    "code": 68,
+    "name": "Yakutpura",
+    "share": 0.396
+   },
+   "runner_up": {
+    "code": 58,
+    "name": "Malakpet",
+    "share": 0.315
+   }
+  },
+  {
+   "ward_number": 26,
+   "ward_name": "Old Malakpet",
+   "zone": "South Zone",
+   "osm_id": "relation/7861526",
+   "sample_points": 367,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 58,
+    "name": "Malakpet",
+    "share": 0.907
+   },
+   "runner_up": {
+    "code": 59,
+    "name": "Amberpet",
+    "share": 0.052
+   }
+  },
+  {
+   "ward_number": 27,
+   "ward_name": "Akbarbagh",
+   "zone": "South Zone",
+   "osm_id": "relation/7861523",
+   "sample_points": 297,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 58,
+    "name": "Malakpet",
+    "share": 0.926
+   },
+   "runner_up": {
+    "code": 68,
+    "name": "Yakutpura",
+    "share": 0.074
+   }
+  },
+  {
+   "ward_number": 28,
+   "ward_name": "Azampura",
+   "zone": "South Zone",
+   "osm_id": "relation/7861527",
+   "sample_points": 411,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 51%"
+   ],
+   "proposed": {
+    "code": 66,
+    "name": "Charminar",
+    "share": 0.509
+   },
+   "runner_up": {
+    "code": 68,
+    "name": "Yakutpura",
+    "share": 0.324
+   }
+  },
+  {
+   "ward_number": 29,
+   "ward_name": "Chawni",
+   "zone": "South Zone",
+   "osm_id": "relation/7861528",
+   "sample_points": 262,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 68,
+    "name": "Yakutpura",
+    "share": 0.973
+   },
+   "runner_up": {
+    "code": 58,
+    "name": "Malakpet",
+    "share": 0.027
+   }
+  },
+  {
+   "ward_number": 30,
+   "ward_name": "Dabeerpura",
+   "zone": "South Zone",
+   "osm_id": "relation/7867252",
+   "sample_points": 279,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 49%"
+   ],
+   "proposed": {
+    "code": 68,
+    "name": "Yakutpura",
+    "share": 0.491
+   },
+   "runner_up": {
+    "code": 66,
+    "name": "Charminar",
+    "share": 0.337
+   }
+  },
+  {
+   "ward_number": 32,
+   "ward_name": "Patthergatti",
+   "zone": "South Zone",
+   "osm_id": "relation/7856370",
+   "sample_points": 258,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 49%"
+   ],
+   "proposed": {
+    "code": 66,
+    "name": "Charminar",
+    "share": 0.488
+   },
+   "runner_up": {
+    "code": 68,
+    "name": "Yakutpura",
+    "share": 0.469
+   }
+  },
+  {
+   "ward_number": 33,
+   "ward_name": "Moghalpura",
+   "zone": "South Zone",
+   "osm_id": "relation/7856368",
+   "sample_points": 352,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 53%"
+   ],
+   "proposed": {
+    "code": 68,
+    "name": "Yakutpura",
+    "share": 0.528
+   },
+   "runner_up": {
+    "code": 66,
+    "name": "Charminar",
+    "share": 0.403
+   }
+  },
+  {
+   "ward_number": 34,
+   "ward_name": "Talab Chanchalam",
+   "zone": "South Zone",
+   "osm_id": "relation/7865925",
+   "sample_points": 282,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 73%"
+   ],
+   "proposed": {
+    "code": 67,
+    "name": "Chandrayangutta",
+    "share": 0.734
+   },
+   "runner_up": {
+    "code": 68,
+    "name": "Yakutpura",
+    "share": 0.266
+   }
+  },
+  {
+   "ward_number": 35,
+   "ward_name": "Gowlipura",
+   "zone": "South Zone",
+   "osm_id": "relation/7856358",
+   "sample_points": 606,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 58%"
+   ],
+   "proposed": {
+    "code": 67,
+    "name": "Chandrayangutta",
+    "share": 0.584
+   },
+   "runner_up": {
+    "code": 68,
+    "name": "Yakutpura",
+    "share": 0.414
+   }
+  },
+  {
+   "ward_number": 36,
+   "ward_name": "Lalithabagh",
+   "zone": "South Zone",
+   "osm_id": "relation/7856357",
+   "sample_points": 275,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 54%"
+   ],
+   "proposed": {
+    "code": 68,
+    "name": "Yakutpura",
+    "share": 0.535
+   },
+   "runner_up": {
+    "code": 67,
+    "name": "Chandrayangutta",
+    "share": 0.465
+   }
+  },
+  {
+   "ward_number": 37,
+   "ward_name": "Rein Bazar",
+   "zone": "South Zone",
+   "osm_id": "relation/7861529",
+   "sample_points": 296,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 68,
+    "name": "Yakutpura",
+    "share": 1
+   },
+   "runner_up": null
+  },
+  {
+   "ward_number": 37,
+   "ward_name": "Kurmaguda",
+   "zone": "South Zone",
+   "osm_id": "relation/7861530",
+   "sample_points": 280,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 68,
+    "name": "Yakutpura",
+    "share": 1
+   },
+   "runner_up": null
+  },
+  {
+   "ward_number": 38,
+   "ward_name": "IS Sadan",
+   "zone": "South Zone",
+   "osm_id": "relation/7861521",
+   "sample_points": 340,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 68,
+    "name": "Yakutpura",
+    "share": 0.959
+   },
+   "runner_up": {
+    "code": 49,
+    "name": "Lal Bahadur Nagar",
+    "share": 0.041
+   }
+  },
+  {
+   "ward_number": 39,
+   "ward_name": "Santhosh Nagar",
+   "zone": "South Zone",
+   "osm_id": "relation/7861531",
+   "sample_points": 266,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 68,
+    "name": "Yakutpura",
+    "share": 1
+   },
+   "runner_up": null
+  },
+  {
+   "ward_number": 40,
+   "ward_name": "Riyasat Nagar",
+   "zone": "South Zone",
+   "osm_id": "relation/7856356",
+   "sample_points": 303,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 68,
+    "name": "Yakutpura",
+    "share": 0.921
+   },
+   "runner_up": {
+    "code": 67,
+    "name": "Chandrayangutta",
+    "share": 0.079
+   }
+  },
+  {
+   "ward_number": 41,
+   "ward_name": "Kanchanbagh",
+   "zone": "South Zone",
+   "osm_id": "relation/7861532",
+   "sample_points": 296,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 67%"
+   ],
+   "proposed": {
+    "code": 68,
+    "name": "Yakutpura",
+    "share": 0.666
+   },
+   "runner_up": {
+    "code": 50,
+    "name": "Maheshwaram",
+    "share": 0.277
+   }
+  },
+  {
+   "ward_number": 42,
+   "ward_name": "Barkas",
+   "zone": "South Zone",
+   "osm_id": "relation/7867584",
+   "sample_points": 348,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 64%"
+   ],
+   "proposed": {
+    "code": 67,
+    "name": "Chandrayangutta",
+    "share": 0.638
+   },
+   "runner_up": {
+    "code": 50,
+    "name": "Maheshwaram",
+    "share": 0.362
+   }
+  },
+  {
+   "ward_number": 43,
+   "ward_name": "Chandrayangutta",
+   "zone": "South Zone",
+   "osm_id": "relation/7856362",
+   "sample_points": 521,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 67,
+    "name": "Chandrayangutta",
+    "share": 0.954
+   },
+   "runner_up": {
+    "code": 50,
+    "name": "Maheshwaram",
+    "share": 0.036
+   }
+  },
+  {
+   "ward_number": 44,
+   "ward_name": "Uppuguda",
+   "zone": "South Zone",
+   "osm_id": "relation/7856359",
+   "sample_points": 360,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 67,
+    "name": "Chandrayangutta",
+    "share": 0.997
+   },
+   "runner_up": {
+    "code": 68,
+    "name": "Yakutpura",
+    "share": 0.003
+   }
+  },
+  {
+   "ward_number": 45,
+   "ward_name": "Jangammet",
+   "zone": "South Zone",
+   "osm_id": "relation/7856360",
+   "sample_points": 320,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 67,
+    "name": "Chandrayangutta",
+    "share": 0.988
+   },
+   "runner_up": {
+    "code": 68,
+    "name": "Yakutpura",
+    "share": 0.013
+   }
+  },
+  {
+   "ward_number": 46,
+   "ward_name": "Falaknuma",
+   "zone": "South Zone",
+   "osm_id": "relation/7856363",
+   "sample_points": 332,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 67,
+    "name": "Chandrayangutta",
+    "share": 1
+   },
+   "runner_up": null
+  },
+  {
+   "ward_number": 47,
+   "ward_name": "Nawab Saheb Kunta",
+   "zone": "South Zone",
+   "osm_id": "relation/7856364",
+   "sample_points": 322,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 64%"
+   ],
+   "proposed": {
+    "code": 67,
+    "name": "Chandrayangutta",
+    "share": 0.637
+   },
+   "runner_up": {
+    "code": 69,
+    "name": "Bahadurpura",
+    "share": 0.363
+   }
+  },
+  {
+   "ward_number": 48,
+   "ward_name": "Shalibanda",
+   "zone": "South Zone",
+   "osm_id": "relation/7856361",
+   "sample_points": 359,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 56%"
+   ],
+   "proposed": {
+    "code": 67,
+    "name": "Chandrayangutta",
+    "share": 0.56
+   },
+   "runner_up": {
+    "code": 66,
+    "name": "Charminar",
+    "share": 0.295
+   }
+  },
+  {
+   "ward_number": 49,
+   "ward_name": "Ghansi Bazar",
+   "zone": "South Zone",
+   "osm_id": "relation/7856371",
+   "sample_points": 261,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 66,
+    "name": "Charminar",
+    "share": 0.954
+   },
+   "runner_up": {
+    "code": 65,
+    "name": "Goshamahal",
+    "share": 0.046
+   }
+  },
+  {
+   "ward_number": 50,
+   "ward_name": "Begum Bazar",
+   "zone": "Central Zone",
+   "osm_id": "relation/7865920",
+   "sample_points": 362,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 82%"
+   ],
+   "proposed": {
+    "code": 65,
+    "name": "Goshamahal",
+    "share": 0.82
+   },
+   "runner_up": {
+    "code": 66,
+    "name": "Charminar",
+    "share": 0.18
+   }
+  },
+  {
+   "ward_number": 51,
+   "ward_name": "Goshamahal",
+   "zone": "Central Zone",
+   "osm_id": "relation/7865921",
+   "sample_points": 261,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 65,
+    "name": "Goshamahal",
+    "share": 0.992
+   },
+   "runner_up": {
+    "code": 66,
+    "name": "Charminar",
+    "share": 0.008
+   }
+  },
+  {
+   "ward_number": 52,
+   "ward_name": "Puranapool",
+   "zone": "South Zone",
+   "osm_id": "relation/7856369",
+   "sample_points": 602,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 66,
+    "name": "Charminar",
+    "share": 0.912
+   },
+   "runner_up": {
+    "code": 64,
+    "name": "Karwan",
+    "share": 0.071
+   }
+  },
+  {
+   "ward_number": 53,
+   "ward_name": "Doodh Bowli",
+   "zone": "South Zone",
+   "osm_id": "relation/7856367",
+   "sample_points": 313,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 54%"
+   ],
+   "proposed": {
+    "code": 69,
+    "name": "Bahadurpura",
+    "share": 0.543
+   },
+   "runner_up": {
+    "code": 66,
+    "name": "Charminar",
+    "share": 0.447
+   }
+  },
+  {
+   "ward_number": 54,
+   "ward_name": "Jahanuma",
+   "zone": "South Zone",
+   "osm_id": "relation/7856365",
+   "sample_points": 601,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 69,
+    "name": "Bahadurpura",
+    "share": 0.987
+   },
+   "runner_up": {
+    "code": 66,
+    "name": "Charminar",
+    "share": 0.013
+   }
+  },
+  {
+   "ward_number": 55,
+   "ward_name": "Ramnaspura",
+   "zone": "South Zone",
+   "osm_id": "relation/7856366",
+   "sample_points": 265,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 69,
+    "name": "Bahadurpura",
+    "share": 0.943
+   },
+   "runner_up": {
+    "code": 51,
+    "name": "Rajendranagar",
+    "share": 0.057
+   }
+  },
+  {
+   "ward_number": 56,
+   "ward_name": "Kishanbagh",
+   "zone": "South Zone",
+   "osm_id": "relation/7867248",
+   "sample_points": 602,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 79%"
+   ],
+   "proposed": {
+    "code": 69,
+    "name": "Bahadurpura",
+    "share": 0.791
+   },
+   "runner_up": {
+    "code": 64,
+    "name": "Karwan",
+    "share": 0.189
+   }
+  },
+  {
+   "ward_number": 57,
+   "ward_name": "Suleman Nagar",
+   "zone": "South Zone",
+   "osm_id": "relation/7867247",
+   "sample_points": 256,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 59%"
+   ],
+   "proposed": {
+    "code": 51,
+    "name": "Rajendranagar",
+    "share": 0.586
+   },
+   "runner_up": {
+    "code": 69,
+    "name": "Bahadurpura",
+    "share": 0.414
+   }
+  },
+  {
+   "ward_number": 58,
+   "ward_name": "Shastripuram",
+   "zone": "South Zone",
+   "osm_id": "relation/7867246",
+   "sample_points": 431,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 45%"
+   ],
+   "proposed": {
+    "code": 67,
+    "name": "Chandrayangutta",
+    "share": 0.452
+   },
+   "runner_up": {
+    "code": 69,
+    "name": "Bahadurpura",
+    "share": 0.306
+   }
+  },
+  {
+   "ward_number": 59,
+   "ward_name": "Mailardevpally",
+   "zone": "South Zone",
+   "osm_id": "relation/7849357",
+   "sample_points": 333,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 51,
+    "name": "Rajendranagar",
+    "share": 0.976
+   },
+   "runner_up": {
+    "code": 67,
+    "name": "Chandrayangutta",
+    "share": 0.018
+   }
+  },
+  {
+   "ward_number": 60,
+   "ward_name": "Rajendra Nagar",
+   "zone": "South Zone",
+   "osm_id": "relation/7848844",
+   "sample_points": 623,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 51,
+    "name": "Rajendranagar",
+    "share": 1
+   },
+   "runner_up": null
+  },
+  {
+   "ward_number": 61,
+   "ward_name": "Attapur",
+   "zone": "South Zone",
+   "osm_id": "relation/7867249",
+   "sample_points": 319,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 56%"
+   ],
+   "proposed": {
+    "code": 51,
+    "name": "Rajendranagar",
+    "share": 0.555
+   },
+   "runner_up": {
+    "code": 64,
+    "name": "Karwan",
+    "share": 0.408
+   }
+  },
+  {
+   "ward_number": 62,
+   "ward_name": "Ziaguda",
+   "zone": "Central Zone",
+   "osm_id": "relation/7865922",
+   "sample_points": 306,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 64,
+    "name": "Karwan",
+    "share": 0.98
+   },
+   "runner_up": {
+    "code": 69,
+    "name": "Bahadurpura",
+    "share": 0.013
+   }
+  },
+  {
+   "ward_number": 63,
+   "ward_name": "Mangalhat",
+   "zone": "Central Zone",
+   "osm_id": "relation/7857545",
+   "sample_points": 281,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 81%"
+   ],
+   "proposed": {
+    "code": 65,
+    "name": "Goshamahal",
+    "share": 0.808
+   },
+   "runner_up": {
+    "code": 63,
+    "name": "Nampally",
+    "share": 0.117
+   }
+  },
+  {
+   "ward_number": 64,
+   "ward_name": "Dattatreya Nagar",
+   "zone": "Central Zone",
+   "osm_id": "relation/7857546",
+   "sample_points": 395,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 65,
+    "name": "Goshamahal",
+    "share": 0.967
+   },
+   "runner_up": {
+    "code": 64,
+    "name": "Karwan",
+    "share": 0.033
+   }
+  },
+  {
+   "ward_number": 65,
+   "ward_name": "Karwan",
+   "zone": "Central Zone",
+   "osm_id": "relation/7865924",
+   "sample_points": 619,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 75%"
+   ],
+   "proposed": {
+    "code": 64,
+    "name": "Karwan",
+    "share": 0.75
+   },
+   "runner_up": {
+    "code": 63,
+    "name": "Nampally",
+    "share": 0.189
+   }
+  },
+  {
+   "ward_number": 66,
+   "ward_name": "Langar Houz",
+   "zone": "Central Zone",
+   "osm_id": "relation/7857554",
+   "sample_points": 290,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 80%"
+   ],
+   "proposed": {
+    "code": 64,
+    "name": "Karwan",
+    "share": 0.8
+   },
+   "runner_up": {
+    "code": 51,
+    "name": "Rajendranagar",
+    "share": 0.155
+   }
+  },
+  {
+   "ward_number": 67,
+   "ward_name": "Golconda",
+   "zone": "Central Zone",
+   "osm_id": "relation/7857553",
+   "sample_points": 655,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 64,
+    "name": "Karwan",
+    "share": 0.994
+   },
+   "runner_up": {
+    "code": 61,
+    "name": "Jubilee Hills",
+    "share": 0.006
+   }
+  },
+  {
+   "ward_number": 68,
+   "ward_name": "Tolichowki",
+   "zone": "Central Zone",
+   "osm_id": "relation/7857552",
+   "sample_points": 321,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 58%"
+   ],
+   "proposed": {
+    "code": 64,
+    "name": "Karwan",
+    "share": 0.583
+   },
+   "runner_up": {
+    "code": 61,
+    "name": "Jubilee Hills",
+    "share": 0.383
+   }
+  },
+  {
+   "ward_number": 69,
+   "ward_name": "Nanal Nagar",
+   "zone": "Central Zone",
+   "osm_id": "relation/7857551",
+   "sample_points": 590,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 48%"
+   ],
+   "proposed": {
+    "code": 64,
+    "name": "Karwan",
+    "share": 0.483
+   },
+   "runner_up": {
+    "code": 60,
+    "name": "Khairatabad",
+    "share": 0.278
+   }
+  },
+  {
+   "ward_number": 70,
+   "ward_name": "Mehdipatnam",
+   "zone": "Central Zone",
+   "osm_id": "relation/7857549",
+   "sample_points": 324,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 63,
+    "name": "Nampally",
+    "share": 0.935
+   },
+   "runner_up": {
+    "code": 64,
+    "name": "Karwan",
+    "share": 0.065
+   }
+  },
+  {
+   "ward_number": 71,
+   "ward_name": "Gudimalkapur",
+   "zone": "Central Zone",
+   "osm_id": "relation/7857550",
+   "sample_points": 498,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 60%"
+   ],
+   "proposed": {
+    "code": 63,
+    "name": "Nampally",
+    "share": 0.602
+   },
+   "runner_up": {
+    "code": 64,
+    "name": "Karwan",
+    "share": 0.311
+   }
+  },
+  {
+   "ward_number": 72,
+   "ward_name": "Asif Nagar",
+   "zone": "Central Zone",
+   "osm_id": "relation/7857548",
+   "sample_points": 375,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 63,
+    "name": "Nampally",
+    "share": 0.923
+   },
+   "runner_up": {
+    "code": 65,
+    "name": "Goshamahal",
+    "share": 0.077
+   }
+  },
+  {
+   "ward_number": 73,
+   "ward_name": "Vijay Nagar Colony",
+   "zone": "Central Zone",
+   "osm_id": "relation/7857547",
+   "sample_points": 628,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 63,
+    "name": "Nampally",
+    "share": 1
+   },
+   "runner_up": null
+  },
+  {
+   "ward_number": 74,
+   "ward_name": "Ahmed Nagar",
+   "zone": "Central Zone",
+   "osm_id": "relation/7867585",
+   "sample_points": 290,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 82%"
+   ],
+   "proposed": {
+    "code": 63,
+    "name": "Nampally",
+    "share": 0.824
+   },
+   "runner_up": {
+    "code": 64,
+    "name": "Karwan",
+    "share": 0.097
+   }
+  },
+  {
+   "ward_number": 75,
+   "ward_name": "Red Hills",
+   "zone": "Central Zone",
+   "osm_id": "relation/7865918",
+   "sample_points": 265,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 69%"
+   ],
+   "proposed": {
+    "code": 63,
+    "name": "Nampally",
+    "share": 0.691
+   },
+   "runner_up": {
+    "code": 60,
+    "name": "Khairatabad",
+    "share": 0.268
+   }
+  },
+  {
+   "ward_number": 76,
+   "ward_name": "Mallepally",
+   "zone": "Central Zone",
+   "osm_id": "relation/7857544",
+   "sample_points": 319,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 63,
+    "name": "Nampally",
+    "share": 0.981
+   },
+   "runner_up": {
+    "code": 65,
+    "name": "Goshamahal",
+    "share": 0.019
+   }
+  },
+  {
+   "ward_number": 77,
+   "ward_name": "Jambagh",
+   "zone": "Central Zone",
+   "osm_id": "relation/7865919",
+   "sample_points": 328,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 65,
+    "name": "Goshamahal",
+    "share": 0.927
+   },
+   "runner_up": {
+    "code": 63,
+    "name": "Nampally",
+    "share": 0.073
+   }
+  },
+  {
+   "ward_number": 78,
+   "ward_name": "Gunfoundry",
+   "zone": "Central Zone",
+   "osm_id": "relation/7854080",
+   "sample_points": 558,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 71%"
+   ],
+   "proposed": {
+    "code": 65,
+    "name": "Goshamahal",
+    "share": 0.708
+   },
+   "runner_up": {
+    "code": 63,
+    "name": "Nampally",
+    "share": 0.149
+   }
+  },
+  {
+   "ward_number": 79,
+   "ward_name": "Himayath Nagar",
+   "zone": "Central Zone",
+   "osm_id": "relation/7854081",
+   "sample_points": 318,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 85%"
+   ],
+   "proposed": {
+    "code": 57,
+    "name": "Musheerabad",
+    "share": 0.852
+   },
+   "runner_up": {
+    "code": 65,
+    "name": "Goshamahal",
+    "share": 0.148
+   }
+  },
+  {
+   "ward_number": 80,
+   "ward_name": "Kachiguda",
+   "zone": "Central Zone",
+   "osm_id": "relation/7866628",
+   "sample_points": 275,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 82%"
+   ],
+   "proposed": {
+    "code": 59,
+    "name": "Amberpet",
+    "share": 0.818
+   },
+   "runner_up": {
+    "code": 57,
+    "name": "Musheerabad",
+    "share": 0.156
+   }
+  },
+  {
+   "ward_number": 81,
+   "ward_name": "Nallakunta",
+   "zone": "Central Zone",
+   "osm_id": "relation/7854083",
+   "sample_points": 574,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 59,
+    "name": "Amberpet",
+    "share": 0.995
+   },
+   "runner_up": {
+    "code": 58,
+    "name": "Malakpet",
+    "share": 0.005
+   }
+  },
+  {
+   "ward_number": 82,
+   "ward_name": "Golnaka",
+   "zone": "Central Zone",
+   "osm_id": "relation/7866627",
+   "sample_points": 563,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 66%"
+   ],
+   "proposed": {
+    "code": 59,
+    "name": "Amberpet",
+    "share": 0.664
+   },
+   "runner_up": {
+    "code": 58,
+    "name": "Malakpet",
+    "share": 0.327
+   }
+  },
+  {
+   "ward_number": 83,
+   "ward_name": "Amberpet",
+   "zone": "Central Zone",
+   "osm_id": "relation/7866626",
+   "sample_points": 374,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 59,
+    "name": "Amberpet",
+    "share": 0.997
+   },
+   "runner_up": {
+    "code": 68,
+    "name": "Yakutpura",
+    "share": 0.003
+   }
+  },
+  {
+   "ward_number": 84,
+   "ward_name": "Bagh Amberpet",
+   "zone": "Central Zone",
+   "osm_id": "relation/7854082",
+   "sample_points": 299,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 59,
+    "name": "Amberpet",
+    "share": 1
+   },
+   "runner_up": null
+  },
+  {
+   "ward_number": 85,
+   "ward_name": "Adikmet",
+   "zone": "Central Zone",
+   "osm_id": "relation/7854084",
+   "sample_points": 279,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 57%"
+   ],
+   "proposed": {
+    "code": 70,
+    "name": "Secunderabad",
+    "share": 0.566
+   },
+   "runner_up": {
+    "code": 59,
+    "name": "Amberpet",
+    "share": 0.434
+   }
+  },
+  {
+   "ward_number": 86,
+   "ward_name": "Musheerabad",
+   "zone": "Central Zone",
+   "osm_id": "relation/7854087",
+   "sample_points": 311,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 76%"
+   ],
+   "proposed": {
+    "code": 62,
+    "name": "Sanathnagar",
+    "share": 0.762
+   },
+   "runner_up": {
+    "code": 70,
+    "name": "Secunderabad",
+    "share": 0.238
+   }
+  },
+  {
+   "ward_number": 87,
+   "ward_name": "Ramnagar",
+   "zone": "Central Zone",
+   "osm_id": "relation/7854085",
+   "sample_points": 342,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 51%"
+   ],
+   "proposed": {
+    "code": 57,
+    "name": "Musheerabad",
+    "share": 0.509
+   },
+   "runner_up": {
+    "code": 62,
+    "name": "Sanathnagar",
+    "share": 0.266
+   }
+  },
+  {
+   "ward_number": 88,
+   "ward_name": "Bholakpur",
+   "zone": "Central Zone",
+   "osm_id": "relation/7854089",
+   "sample_points": 365,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 59%"
+   ],
+   "proposed": {
+    "code": 57,
+    "name": "Musheerabad",
+    "share": 0.589
+   },
+   "runner_up": {
+    "code": 62,
+    "name": "Sanathnagar",
+    "share": 0.411
+   }
+  },
+  {
+   "ward_number": 89,
+   "ward_name": "Gandhinagar",
+   "zone": "Central Zone",
+   "osm_id": "relation/7854086",
+   "sample_points": 381,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 57,
+    "name": "Musheerabad",
+    "share": 1
+   },
+   "runner_up": null
+  },
+  {
+   "ward_number": 90,
+   "ward_name": "Kavadiguda",
+   "zone": "Central Zone",
+   "osm_id": "relation/7858226",
+   "sample_points": 629,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 82%"
+   ],
+   "proposed": {
+    "code": 57,
+    "name": "Musheerabad",
+    "share": 0.819
+   },
+   "runner_up": {
+    "code": 62,
+    "name": "Sanathnagar",
+    "share": 0.181
+   }
+  },
+  {
+   "ward_number": 91,
+   "ward_name": "Khairatabad",
+   "zone": "Central Zone",
+   "osm_id": "relation/7848799",
+   "sample_points": 308,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 83%"
+   ],
+   "proposed": {
+    "code": 60,
+    "name": "Khairatabad",
+    "share": 0.831
+   },
+   "runner_up": {
+    "code": 62,
+    "name": "Sanathnagar",
+    "share": 0.13
+   }
+  },
+  {
+   "ward_number": 92,
+   "ward_name": "Venkateshwara Colony",
+   "zone": "Central Zone",
+   "osm_id": "relation/7852804",
+   "sample_points": 344,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 60,
+    "name": "Khairatabad",
+    "share": 1
+   },
+   "runner_up": null
+  },
+  {
+   "ward_number": 93,
+   "ward_name": "Banjara Hills",
+   "zone": "Central Zone",
+   "osm_id": "relation/7852805",
+   "sample_points": 337,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 60,
+    "name": "Khairatabad",
+    "share": 0.994
+   },
+   "runner_up": {
+    "code": 63,
+    "name": "Nampally",
+    "share": 0.006
+   }
+  },
+  {
+   "ward_number": 94,
+   "ward_name": "Shaikpet",
+   "zone": "Central Zone",
+   "osm_id": "relation/7857543",
+   "sample_points": 318,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 51%"
+   ],
+   "proposed": {
+    "code": 61,
+    "name": "Jubilee Hills",
+    "share": 0.513
+   },
+   "runner_up": {
+    "code": 51,
+    "name": "Rajendranagar",
+    "share": 0.349
+   }
+  },
+  {
+   "ward_number": 95,
+   "ward_name": "Jubilee Hills",
+   "zone": "Central Zone",
+   "osm_id": "relation/7848859",
+   "sample_points": 623,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 47%"
+   ],
+   "proposed": {
+    "code": 61,
+    "name": "Jubilee Hills",
+    "share": 0.467
+   },
+   "runner_up": {
+    "code": 60,
+    "name": "Khairatabad",
+    "share": 0.302
+   }
+  },
+  {
+   "ward_number": 96,
+   "ward_name": "Yousufguda",
+   "zone": "Central Zone",
+   "osm_id": "relation/7857796",
+   "sample_points": 515,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 61,
+    "name": "Jubilee Hills",
+    "share": 0.903
+   },
+   "runner_up": {
+    "code": 60,
+    "name": "Khairatabad",
+    "share": 0.097
+   }
+  },
+  {
+   "ward_number": 97,
+   "ward_name": "Somajiguda",
+   "zone": "Central Zone",
+   "osm_id": "relation/7857795",
+   "sample_points": 412,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 74%"
+   ],
+   "proposed": {
+    "code": 60,
+    "name": "Khairatabad",
+    "share": 0.735
+   },
+   "runner_up": {
+    "code": 61,
+    "name": "Jubilee Hills",
+    "share": 0.265
+   }
+  },
+  {
+   "ward_number": 98,
+   "ward_name": "Ameerpet",
+   "zone": "Central Zone",
+   "osm_id": "relation/7857794",
+   "sample_points": 612,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 74%"
+   ],
+   "proposed": {
+    "code": 61,
+    "name": "Jubilee Hills",
+    "share": 0.743
+   },
+   "runner_up": {
+    "code": 60,
+    "name": "Khairatabad",
+    "share": 0.257
+   }
+  },
+  {
+   "ward_number": 99,
+   "ward_name": "Vengal Rao Nagar",
+   "zone": "Central Zone",
+   "osm_id": "relation/7857800",
+   "sample_points": 394,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 61,
+    "name": "Jubilee Hills",
+    "share": 1
+   },
+   "runner_up": null
+  },
+  {
+   "ward_number": 100,
+   "ward_name": "Sanath Nagar",
+   "zone": "Central Zone",
+   "osm_id": "relation/7857793",
+   "sample_points": 377,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 76%"
+   ],
+   "proposed": {
+    "code": 61,
+    "name": "Jubilee Hills",
+    "share": 0.756
+   },
+   "runner_up": {
+    "code": 62,
+    "name": "Sanathnagar",
+    "share": 0.225
+   }
+  },
+  {
+   "ward_number": 101,
+   "ward_name": "Erragadda",
+   "zone": "West Zone",
+   "osm_id": "relation/7857798",
+   "sample_points": 652,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 61,
+    "name": "Jubilee Hills",
+    "share": 0.917
+   },
+   "runner_up": {
+    "code": 46,
+    "name": "Kukatpally",
+    "share": 0.083
+   }
+  },
+  {
+   "ward_number": 102,
+   "ward_name": "Rahmath Nagar",
+   "zone": "Central Zone",
+   "osm_id": "relation/7857797",
+   "sample_points": 312,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 61,
+    "name": "Jubilee Hills",
+    "share": 1
+   },
+   "runner_up": null
+  },
+  {
+   "ward_number": 103,
+   "ward_name": "Borabanda",
+   "zone": "Central Zone",
+   "osm_id": "relation/7857799",
+   "sample_points": 352,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 79%"
+   ],
+   "proposed": {
+    "code": 61,
+    "name": "Jubilee Hills",
+    "share": 0.787
+   },
+   "runner_up": {
+    "code": 52,
+    "name": "Serilingampally",
+    "share": 0.213
+   }
+  },
+  {
+   "ward_number": 104,
+   "ward_name": "Kondapur",
+   "zone": "West Zone",
+   "osm_id": "relation/7853545",
+   "sample_points": 508,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 52,
+    "name": "Serilingampally",
+    "share": 0.988
+   },
+   "runner_up": {
+    "code": 61,
+    "name": "Jubilee Hills",
+    "share": 0.006
+   }
+  },
+  {
+   "ward_number": 105,
+   "ward_name": "Gachibowli",
+   "zone": "West Zone",
+   "osm_id": "relation/7848824",
+   "sample_points": 275,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 62%"
+   ],
+   "proposed": {
+    "code": 52,
+    "name": "Serilingampally",
+    "share": 0.622
+   },
+   "runner_up": {
+    "code": 51,
+    "name": "Rajendranagar",
+    "share": 0.215
+   }
+  },
+  {
+   "ward_number": 106,
+   "ward_name": "Serilingampally",
+   "zone": "West Zone",
+   "osm_id": "relation/7853544",
+   "sample_points": 513,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 52,
+    "name": "Serilingampally",
+    "share": 0.998
+   },
+   "runner_up": {
+    "code": 40,
+    "name": "Patancheru",
+    "share": 0.002
+   }
+  },
+  {
+   "ward_number": 107,
+   "ward_name": "Madhapur",
+   "zone": "West Zone",
+   "osm_id": "relation/7853541",
+   "sample_points": 493,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 52,
+    "name": "Serilingampally",
+    "share": 0.963
+   },
+   "runner_up": {
+    "code": 61,
+    "name": "Jubilee Hills",
+    "share": 0.037
+   }
+  },
+  {
+   "ward_number": 108,
+   "ward_name": "Miyapur",
+   "zone": "West Zone",
+   "osm_id": "relation/7853540",
+   "sample_points": 439,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 52,
+    "name": "Serilingampally",
+    "share": 0.954
+   },
+   "runner_up": {
+    "code": 40,
+    "name": "Patancheru",
+    "share": 0.043
+   }
+  },
+  {
+   "ward_number": 109,
+   "ward_name": "Hafeezpet",
+   "zone": "West Zone",
+   "osm_id": "relation/7853542",
+   "sample_points": 363,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 52,
+    "name": "Serilingampally",
+    "share": 1
+   },
+   "runner_up": null
+  },
+  {
+   "ward_number": 110,
+   "ward_name": "Chandanagar",
+   "zone": "West Zone",
+   "osm_id": "relation/7853543",
+   "sample_points": 636,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 73%"
+   ],
+   "proposed": {
+    "code": 52,
+    "name": "Serilingampally",
+    "share": 0.731
+   },
+   "runner_up": {
+    "code": 40,
+    "name": "Patancheru",
+    "share": 0.269
+   }
+  },
+  {
+   "ward_number": 111,
+   "ward_name": "Bharati Nagar",
+   "zone": "Unknown Zone",
+   "osm_id": "relation/7867251",
+   "sample_points": 612,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 63%"
+   ],
+   "proposed": {
+    "code": 40,
+    "name": "Patancheru",
+    "share": 0.627
+   },
+   "runner_up": {
+    "code": 52,
+    "name": "Serilingampally",
+    "share": 0.373
+   }
+  },
+  {
+   "ward_number": 112,
+   "ward_name": "Ramachandrapuram",
+   "zone": "West Zone",
+   "osm_id": "relation/7867250",
+   "sample_points": 286,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 86%"
+   ],
+   "proposed": {
+    "code": 40,
+    "name": "Patancheru",
+    "share": 0.86
+   },
+   "runner_up": {
+    "code": 52,
+    "name": "Serilingampally",
+    "share": 0.14
+   }
+  },
+  {
+   "ward_number": 114,
+   "ward_name": "KPHB Colony",
+   "zone": "West Zone",
+   "osm_id": "relation/7853539",
+   "sample_points": 328,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 52,
+    "name": "Serilingampally",
+    "share": 1
+   },
+   "runner_up": null
+  },
+  {
+   "ward_number": 115,
+   "ward_name": "Balaji Nagar",
+   "zone": "West Zone",
+   "osm_id": "relation/7858404",
+   "sample_points": 283,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 81%"
+   ],
+   "proposed": {
+    "code": 52,
+    "name": "Serilingampally",
+    "share": 0.809
+   },
+   "runner_up": {
+    "code": 46,
+    "name": "Kukatpally",
+    "share": 0.191
+   }
+  },
+  {
+   "ward_number": 116,
+   "ward_name": "Allapur",
+   "zone": "West Zone",
+   "osm_id": "relation/7853538",
+   "sample_points": 394,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 52,
+    "name": "Serilingampally",
+    "share": 0.972
+   },
+   "runner_up": {
+    "code": 61,
+    "name": "Jubilee Hills",
+    "share": 0.025
+   }
+  },
+  {
+   "ward_number": 117,
+   "ward_name": "Moosapet",
+   "zone": "West Zone",
+   "osm_id": "relation/7858244",
+   "sample_points": 299,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 83%"
+   ],
+   "proposed": {
+    "code": 46,
+    "name": "Kukatpally",
+    "share": 0.826
+   },
+   "runner_up": {
+    "code": 61,
+    "name": "Jubilee Hills",
+    "share": 0.134
+   }
+  },
+  {
+   "ward_number": 118,
+   "ward_name": "Fateh Nagar",
+   "zone": "Central Zone",
+   "osm_id": "relation/7858245",
+   "sample_points": 388,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 76%"
+   ],
+   "proposed": {
+    "code": 46,
+    "name": "Kukatpally",
+    "share": 0.763
+   },
+   "runner_up": {
+    "code": 62,
+    "name": "Sanathnagar",
+    "share": 0.186
+   }
+  },
+  {
+   "ward_number": 119,
+   "ward_name": "Old Bowenpally",
+   "zone": "West Zone",
+   "osm_id": "relation/7858294",
+   "sample_points": 325,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 62%"
+   ],
+   "proposed": {
+    "code": 46,
+    "name": "Kukatpally",
+    "share": 0.615
+   },
+   "runner_up": {
+    "code": 44,
+    "name": "Malkajgiri",
+    "share": 0.372
+   }
+  },
+  {
+   "ward_number": 120,
+   "ward_name": "Balanagar",
+   "zone": "West Zone",
+   "osm_id": "relation/7858247",
+   "sample_points": 301,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 46,
+    "name": "Kukatpally",
+    "share": 1
+   },
+   "runner_up": null
+  },
+  {
+   "ward_number": 121,
+   "ward_name": "Kukatpally",
+   "zone": "West Zone",
+   "osm_id": "relation/7858248",
+   "sample_points": 302,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 46,
+    "name": "Kukatpally",
+    "share": 0.97
+   },
+   "runner_up": {
+    "code": 52,
+    "name": "Serilingampally",
+    "share": 0.03
+   }
+  },
+  {
+   "ward_number": 122,
+   "ward_name": "Vivekananda Nagar Colony",
+   "zone": "West Zone",
+   "osm_id": "relation/7858250",
+   "sample_points": 507,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 73%"
+   ],
+   "proposed": {
+    "code": 52,
+    "name": "Serilingampally",
+    "share": 0.728
+   },
+   "runner_up": {
+    "code": 46,
+    "name": "Kukatpally",
+    "share": 0.272
+   }
+  },
+  {
+   "ward_number": 123,
+   "ward_name": "Hydernagar",
+   "zone": "West Zone",
+   "osm_id": "relation/7858249",
+   "sample_points": 302,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 52,
+    "name": "Serilingampally",
+    "share": 1
+   },
+   "runner_up": null
+  },
+  {
+   "ward_number": 124,
+   "ward_name": "Alwyn Colony",
+   "zone": "West Zone",
+   "osm_id": "relation/7852864",
+   "sample_points": 359,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 52,
+    "name": "Serilingampally",
+    "share": 0.953
+   },
+   "runner_up": {
+    "code": 46,
+    "name": "Kukatpally",
+    "share": 0.047
+   }
+  },
+  {
+   "ward_number": 125,
+   "ward_name": "Gajularamaram",
+   "zone": "North Zone",
+   "osm_id": "relation/7852869",
+   "sample_points": 358,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 89%"
+   ],
+   "proposed": {
+    "code": 45,
+    "name": "Quthbullapur",
+    "share": 0.891
+   },
+   "runner_up": {
+    "code": 52,
+    "name": "Serilingampally",
+    "share": 0.059
+   }
+  },
+  {
+   "ward_number": 126,
+   "ward_name": "Jagathgirigutta",
+   "zone": "North Zone",
+   "osm_id": "relation/7852863",
+   "sample_points": 321,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 46,
+    "name": "Kukatpally",
+    "share": 0.922
+   },
+   "runner_up": {
+    "code": 45,
+    "name": "Quthbullapur",
+    "share": 0.044
+   }
+  },
+  {
+   "ward_number": 127,
+   "ward_name": "Rangareddy Nagar",
+   "zone": "North Zone",
+   "osm_id": "relation/7858246",
+   "sample_points": 333,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 46,
+    "name": "Kukatpally",
+    "share": 0.988
+   },
+   "runner_up": {
+    "code": 45,
+    "name": "Quthbullapur",
+    "share": 0.012
+   }
+  },
+  {
+   "ward_number": 128,
+   "ward_name": "Chintal",
+   "zone": "North Zone",
+   "osm_id": "relation/7852865",
+   "sample_points": 327,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 63%"
+   ],
+   "proposed": {
+    "code": 45,
+    "name": "Quthbullapur",
+    "share": 0.627
+   },
+   "runner_up": {
+    "code": 46,
+    "name": "Kukatpally",
+    "share": 0.373
+   }
+  },
+  {
+   "ward_number": 129,
+   "ward_name": "Suraram",
+   "zone": "North Zone",
+   "osm_id": "relation/7852868",
+   "sample_points": 559,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 45,
+    "name": "Quthbullapur",
+    "share": 1
+   },
+   "runner_up": null
+  },
+  {
+   "ward_number": 130,
+   "ward_name": "Subash Nagar",
+   "zone": "North Zone",
+   "osm_id": "relation/7852867",
+   "sample_points": 613,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 45,
+    "name": "Quthbullapur",
+    "share": 0.948
+   },
+   "runner_up": {
+    "code": 46,
+    "name": "Kukatpally",
+    "share": 0.052
+   }
+  },
+  {
+   "ward_number": 131,
+   "ward_name": "Quthbullapur",
+   "zone": "North Zone",
+   "osm_id": "relation/7858403",
+   "sample_points": 277,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 46,
+    "name": "Kukatpally",
+    "share": 0.921
+   },
+   "runner_up": {
+    "code": 45,
+    "name": "Quthbullapur",
+    "share": 0.079
+   }
+  },
+  {
+   "ward_number": 132,
+   "ward_name": "Jeedimetla",
+   "zone": "North Zone",
+   "osm_id": "relation/7852866",
+   "sample_points": 627,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 60%"
+   ],
+   "proposed": {
+    "code": 44,
+    "name": "Malkajgiri",
+    "share": 0.601
+   },
+   "runner_up": {
+    "code": 46,
+    "name": "Kukatpally",
+    "share": 0.289
+   }
+  },
+  {
+   "ward_number": 133,
+   "ward_name": "Macha Bolarum",
+   "zone": "Unknown Zone",
+   "osm_id": "relation/7849439",
+   "sample_points": 502,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 88%"
+   ],
+   "proposed": {
+    "code": 44,
+    "name": "Malkajgiri",
+    "share": 0.875
+   },
+   "runner_up": {
+    "code": 43,
+    "name": "Medchal",
+    "share": 0.125
+   }
+  },
+  {
+   "ward_number": 134,
+   "ward_name": "Alwal",
+   "zone": "North Zone",
+   "osm_id": "relation/7858296",
+   "sample_points": 628,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 44,
+    "name": "Malkajgiri",
+    "share": 1
+   },
+   "runner_up": null
+  },
+  {
+   "ward_number": 135,
+   "ward_name": "Venkatapuram",
+   "zone": "North Zone",
+   "osm_id": "relation/7858295",
+   "sample_points": 581,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 44,
+    "name": "Malkajgiri",
+    "share": 0.993
+   },
+   "runner_up": {
+    "code": 71,
+    "name": "Secunderabad Cantonement",
+    "share": 0.007
+   }
+  },
+  {
+   "ward_number": 136,
+   "ward_name": "Neredmet",
+   "zone": "East Zone",
+   "osm_id": "relation/7849498",
+   "sample_points": 570,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 44,
+    "name": "Malkajgiri",
+    "share": 0.9
+   },
+   "runner_up": {
+    "code": 43,
+    "name": "Medchal",
+    "share": 0.082
+   }
+  },
+  {
+   "ward_number": 137,
+   "ward_name": "Vinayak Nagar",
+   "zone": "North Zone",
+   "osm_id": "relation/7858676",
+   "sample_points": 669,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 56%"
+   ],
+   "proposed": {
+    "code": 44,
+    "name": "Malkajgiri",
+    "share": 0.558
+   },
+   "runner_up": {
+    "code": 43,
+    "name": "Medchal",
+    "share": 0.442
+   }
+  },
+  {
+   "ward_number": 138,
+   "ward_name": "Moula Ali",
+   "zone": "North Zone",
+   "osm_id": "relation/7858673",
+   "sample_points": 291,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 85%"
+   ],
+   "proposed": {
+    "code": 43,
+    "name": "Medchal",
+    "share": 0.845
+   },
+   "runner_up": {
+    "code": 44,
+    "name": "Malkajgiri",
+    "share": 0.155
+   }
+  },
+  {
+   "ward_number": 139,
+   "ward_name": "East Anand Bagh",
+   "zone": "North Zone",
+   "osm_id": "relation/7852324",
+   "sample_points": 272,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 75%"
+   ],
+   "proposed": {
+    "code": 44,
+    "name": "Malkajgiri",
+    "share": 0.75
+   },
+   "runner_up": {
+    "code": 47,
+    "name": "Uppal",
+    "share": 0.195
+   }
+  },
+  {
+   "ward_number": 140,
+   "ward_name": "Malkajgiri",
+   "zone": "North Zone",
+   "osm_id": "relation/7858677",
+   "sample_points": 267,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 44,
+    "name": "Malkajgiri",
+    "share": 1
+   },
+   "runner_up": null
+  },
+  {
+   "ward_number": 141,
+   "ward_name": "Gautham Nagar",
+   "zone": "North Zone",
+   "osm_id": "relation/7858675",
+   "sample_points": 288,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 44,
+    "name": "Malkajgiri",
+    "share": 0.941
+   },
+   "runner_up": {
+    "code": 71,
+    "name": "Secunderabad Cantonement",
+    "share": 0.059
+   }
+  },
+  {
+   "ward_number": 142,
+   "ward_name": "Addagutta",
+   "zone": "North Zone",
+   "osm_id": "relation/7858674",
+   "sample_points": 626,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 61%"
+   ],
+   "proposed": {
+    "code": 71,
+    "name": "Secunderabad Cantonement",
+    "share": 0.605
+   },
+   "runner_up": {
+    "code": 44,
+    "name": "Malkajgiri",
+    "share": 0.385
+   }
+  },
+  {
+   "ward_number": 143,
+   "ward_name": "Tarnaka",
+   "zone": "North Zone",
+   "osm_id": "relation/7858671",
+   "sample_points": 433,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 80%"
+   ],
+   "proposed": {
+    "code": 70,
+    "name": "Secunderabad",
+    "share": 0.804
+   },
+   "runner_up": {
+    "code": 44,
+    "name": "Malkajgiri",
+    "share": 0.192
+   }
+  },
+  {
+   "ward_number": 144,
+   "ward_name": "Mettuguda",
+   "zone": "North Zone",
+   "osm_id": "relation/7858672",
+   "sample_points": 311,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 51%"
+   ],
+   "proposed": {
+    "code": 71,
+    "name": "Secunderabad Cantonement",
+    "share": 0.508
+   },
+   "runner_up": {
+    "code": 70,
+    "name": "Secunderabad",
+    "share": 0.389
+   }
+  },
+  {
+   "ward_number": 145,
+   "ward_name": "Seethaphalmandi",
+   "zone": "North Zone",
+   "osm_id": "relation/7854090",
+   "sample_points": 379,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 70,
+    "name": "Secunderabad",
+    "share": 0.995
+   },
+   "runner_up": {
+    "code": 62,
+    "name": "Sanathnagar",
+    "share": 0.005
+   }
+  },
+  {
+   "ward_number": 146,
+   "ward_name": "Boudha Nagar",
+   "zone": "North Zone",
+   "osm_id": "relation/7854088",
+   "sample_points": 371,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 70,
+    "name": "Secunderabad",
+    "share": 0.93
+   },
+   "runner_up": {
+    "code": 62,
+    "name": "Sanathnagar",
+    "share": 0.07
+   }
+  },
+  {
+   "ward_number": 147,
+   "ward_name": "Bansilapet",
+   "zone": "North Zone",
+   "osm_id": "relation/7854091",
+   "sample_points": 398,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 74%"
+   ],
+   "proposed": {
+    "code": 62,
+    "name": "Sanathnagar",
+    "share": 0.744
+   },
+   "runner_up": {
+    "code": 70,
+    "name": "Secunderabad",
+    "share": 0.256
+   }
+  },
+  {
+   "ward_number": 148,
+   "ward_name": "Ramgopalpet",
+   "zone": "North Zone",
+   "osm_id": "relation/7857839",
+   "sample_points": 291,
+   "status": "ok",
+   "reasons": [],
+   "proposed": {
+    "code": 62,
+    "name": "Sanathnagar",
+    "share": 1
+   },
+   "runner_up": null
+  },
+  {
+   "ward_number": 149,
+   "ward_name": "Begumpet",
+   "zone": "North Zone",
+   "osm_id": "relation/7857840",
+   "sample_points": 491,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 71%"
+   ],
+   "proposed": {
+    "code": 62,
+    "name": "Sanathnagar",
+    "share": 0.705
+   },
+   "runner_up": {
+    "code": 60,
+    "name": "Khairatabad",
+    "share": 0.118
+   }
+  },
+  {
+   "ward_number": 150,
+   "ward_name": "Monda Market",
+   "zone": "North Zone",
+   "osm_id": "relation/7857838",
+   "sample_points": 644,
+   "status": "review",
+   "reasons": [
+    "ward is split: top constituency covers only 59%"
+   ],
+   "proposed": {
+    "code": 71,
+    "name": "Secunderabad Cantonement",
+    "share": 0.592
+   },
+   "runner_up": {
+    "code": 62,
+    "name": "Sanathnagar",
+    "share": 0.408
+   }
+  }
+ ]
+}
