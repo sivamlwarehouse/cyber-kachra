@@ -1,4 +1,4 @@
-import { CitizenReport, Dump, VerificationLog } from '../types';
+import { CitizenReport, Dump, EventRecord, VerificationLog } from '../types';
 import { initialDumps, initialReports, initialVerifications } from './seed-data';
 import * as local from './local-store';
 import { getSupabase, isSupabaseConfigured } from './supabase';
@@ -422,5 +422,52 @@ export async function ensureSeedData(): Promise<void> {
       return;
     }
     throw err;
+  }
+}
+
+// ── Events and contributors ────────────────────────────────────────────────
+
+/** Events are an audit trail, never a reason to fail the user's request: failures are logged only. */
+export async function insertEvent(event: EventRecord): Promise<void> {
+  try {
+    if (shouldUseLocalStore()) return await local.localInsertEvent(event);
+    const { error } = await getSupabase().from('events').insert(event);
+    if (error) throw error;
+  } catch (err) {
+    console.error('Failed to record event:', errorText(err));
+  }
+}
+
+export async function getEvents(entity: string, entityId: string, limit = 100): Promise<EventRecord[]> {
+  if (shouldUseLocalStore()) return local.localGetEvents(entity, entityId, limit);
+  try {
+    const { data, error } = await getSupabase()
+      .from('events')
+      .select('*')
+      .eq('entity', entity)
+      .eq('entity_id', entityId)
+      .order('created_at', { ascending: true })
+      .limit(limit);
+    if (error) throw error;
+    return (data ?? []) as EventRecord[];
+  } catch (err) {
+    if (allowLocalFallback() && isTransientDbError(err)) {
+      markLocalStoreFallback('reads');
+      return local.localGetEvents(entity, entityId, limit);
+    }
+    throw err;
+  }
+}
+
+/** Records that a contributor identity exists. Best effort: identity is verified by signature, not by this row. */
+export async function upsertContributor(id: string, createdAt: string): Promise<void> {
+  try {
+    if (shouldUseLocalStore()) return await local.localUpsertContributor(id, createdAt);
+    const { error } = await getSupabase()
+      .from('contributors')
+      .upsert({ id, created_at: createdAt, last_seen_at: new Date().toISOString() }, { onConflict: 'id' });
+    if (error) throw error;
+  } catch (err) {
+    console.error('Failed to record contributor:', errorText(err));
   }
 }

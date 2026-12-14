@@ -52,6 +52,21 @@ export function parseImageDataUrl(value: unknown): string {
   return value;
 }
 
+/** Splits a validated image data URL into its mime type and bytes. */
+export function decodeImageDataUrl(dataUrl: string): { mime: string; buffer: Buffer } {
+  const match = DATA_URL_RE.exec(dataUrl);
+  if (!match) throw new ValidationError('image_url must be a jpeg, png or webp data URL');
+  return { mime: `image/${match[1]}`, buffer: Buffer.from(match[2], 'base64') };
+}
+
+export const LOCATION_SOURCES = ['device', 'manual'] as const;
+export type LocationSource = (typeof LOCATION_SOURCES)[number];
+
+/** Anything other than an explicit 'device' is treated as a hand-placed pin. */
+export function parseLocationSource(value: unknown): LocationSource {
+  return value === 'device' ? 'device' : 'manual';
+}
+
 export function parseText(value: unknown, max: number, name: string): string {
   if (value == null || value === '') return '';
   if (typeof value !== 'string') throw new ValidationError(`${name} must be text`);

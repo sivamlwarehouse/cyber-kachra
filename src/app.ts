@@ -2,7 +2,7 @@ import dotenv from 'dotenv';
 import crypto from 'crypto';
 import express from 'express';
 import path from 'path';
-import { Dump, VerificationLog } from './types';
+import { Dump, EventRecord, VerificationLog } from './types';
 import { getWardForCoord, isAcceptableReportLocation } from './ghmc/ward-lookup';
 import { getConstituencyForCoord, getDistanceMeters, wards, constituencies } from './wards_constituencies';
 import {
@@ -14,23 +14,34 @@ import {
   getAllDumps,
   getAllReports,
   getDumpById,
+  getEvents,
   getFullState,
   getVerificationsForDump,
   hasRecentVote,
   insertDump,
+  insertEvent,
   insertReport,
   insertVerification,
   updateDump,
+  upsertContributor,
 } from './db/repository';
+import { PhotoStorageError, storePhoto } from './db/storage';
+import {
+  isTrusted,
+  isTrustedContributorId,
+  issueContributor,
+  verifyContributorToken,
+  type ContributorIdentity,
+} from './contributors';
 import {
   ValidationError,
   createRateLimiter,
   parseComplaintType,
   parseCoordinate,
-  parseDeviceHash,
   parseDumpStatus,
   parseId,
   parseImageDataUrl,
+  parseLocationSource,
   parseSeverity,
   parseText,
   parseVoteType,
@@ -108,6 +119,7 @@ app.use(express.json({ limit: '1mb' }));
 const HOUR_MS = 60 * 60 * 1000;
 const reportLimiter = createRateLimiter(Number(process.env.REPORT_RATE_LIMIT) || 10, HOUR_MS);
 const updateLimiter = createRateLimiter(Number(process.env.UPDATE_RATE_LIMIT) || 30, HOUR_MS);
+const registerLimiter = createRateLimiter(Number(process.env.REGISTER_RATE_LIMIT) || 10, HOUR_MS);
 const adminLoginLimiter = createRateLimiter(5, 15 * 60 * 1000);
 
 function limit(limiter: (key: string) => boolean, message: string): express.RequestHandler {
@@ -130,7 +142,22 @@ app.use(async (_req, _res, next) => {
   }
 });
 
+class IdentityError extends Error {}
+
+/** Reads and verifies the signed contributor token from a request body. */
+function requireContributor(body: Record<string, unknown>): ContributorIdentity {
+  const identity = verifyContributorToken(body.contributor_token);
+  if (!identity) throw new IdentityError('Your contributor identity is missing or invalid.');
+  return identity;
+}
+
 function handleDbError(res: express.Response, err: unknown, fallback = 'Database error') {
+  if (err instanceof IdentityError) {
+    return res.status(401).json({ error: err.message, code: 'identity_invalid' });
+  }
+  if (err instanceof PhotoStorageError) {
+    return res.status(502).json({ error: err.message });
+  }
   if (err instanceof ValidationError) {
     return res.status(400).json({ error: err.message });
   }
@@ -192,6 +219,24 @@ function requireAdmin(req: express.Request, res: express.Response, next: express
 const newId = (prefix: string) =>
   `${prefix}-${Date.now()}-${crypto.randomBytes(4).toString('hex')}`;
 
+function logEvent(
+  type: string,
+  entityId: string,
+  actor: string | null,
+  payload: Record<string, unknown> = {},
+): Promise<void> {
+  const event: EventRecord = {
+    id: newId('ev'),
+    type,
+    entity: 'site',
+    entity_id: entityId,
+    actor,
+    payload,
+    created_at: new Date().toISOString(),
+  };
+  return insertEvent(event);
+}
+
 async function applyVoteToDump(
   dump: Dump,
   id: string,
@@ -218,7 +263,10 @@ async function applyVoteToDump(
       v.vote_type === 'cleaned' &&
       Date.now() - new Date(v.created_at).getTime() < 12 * 3600 * 1000,
   );
-  const uniqueHashes = new Set(recentCleanedVotes.map((v) => v.device_hash));
+  // Only votes from established identities count; brand-new or legacy identities are recorded but ignored.
+  const uniqueHashes = new Set(
+    recentCleanedVotes.filter((v) => isTrustedContributorId(v.device_hash)).map((v) => v.device_hash),
+  );
 
   if (uniqueHashes.size >= 3) {
     updates.status = 'resolved';
@@ -239,29 +287,48 @@ interface ReportInput {
   complaint_type: string;
   waste_type: string;
   device_hash: string;
+  location_source: 'device' | 'manual';
 }
 
 /** Attach a new photo + report to an existing site. */
 async function mergeReportIntoDump(dump: Dump, input: ReportInput): Promise<Dump> {
+  const photo = await storePhoto(input.image_url);
   const updatedDump = await updateDump(dump.id, {
-    photos: [...dump.photos, input.image_url],
+    photos: [...dump.photos, photo],
     confidence_score: Math.min(100, dump.confidence_score + 5),
   });
   await insertReport({
     id: newId('rep'),
     dump_id: dump.id,
-    image_url: input.image_url,
+    image_url: photo,
     citizen_text: input.citizen_text,
     severity: input.severity,
     complaint_type: input.complaint_type,
     waste_type: input.waste_type,
     device_hash: input.device_hash,
+    location_source: input.location_source,
     created_at: new Date().toISOString(),
   });
+  await logEvent('report_merged', dump.id, input.device_hash, { location_source: input.location_source });
   return updatedDump;
 }
 
 // ── Public API ─────────────────────────────────────────────────────────────
+
+// Issue a signed contributor identity. The browser keeps the token and sends it with every report or check.
+app.post(
+  '/api/contributors',
+  limit(registerLimiter, 'Too many new identities from this network. Please try again later.'),
+  async (_req, res) => {
+    try {
+      const { id, token } = issueContributor();
+      await upsertContributor(id, new Date().toISOString());
+      res.status(201).json({ contributor_token: token });
+    } catch (err) {
+      handleDbError(res, err, 'Failed to create contributor identity');
+    }
+  },
+);
 
 // Health check: reports whether the database is reachable (no internals exposed).
 app.get('/api/health', async (_req, res) => {
@@ -285,6 +352,18 @@ app.get('/api/dumps', async (_req, res) => {
 });
 
 // 1b. RESOLVE GHMC WARD + ZONE FROM COORDINATES
+// Public timeline for one site (the "public clock" starts here).
+app.get('/api/dumps/:id/events', async (req, res) => {
+  try {
+    const id = parseId(req.params.id);
+    const events = await getEvents('site', id, 100);
+    // The actor is an internal pseudonymous id; show only what the public timeline needs.
+    res.json(events.map(({ type, payload, created_at }) => ({ type, payload, created_at })));
+  } catch (err) {
+    handleDbError(res, err, 'Failed to load site timeline');
+  }
+});
+
 app.get('/api/resolve-location', (req, res) => {
   try {
     const lat = Number(req.query.lat);
@@ -324,11 +403,14 @@ app.post(
       const body = req.body ?? {};
       const lat = parseCoordinate(body.lat, 'lat');
       const lng = parseCoordinate(body.lng, 'lng');
-      const device_hash = parseDeviceHash(body.device_hash);
+      const contributor = requireContributor(body);
+      const device_hash = contributor.id;
       const image_url = parseImageDataUrl(body.image_url);
+      const location_source = parseLocationSource(body.location_source);
       const input: ReportInput = {
         image_url,
         device_hash,
+        location_source,
         citizen_text: parseText(body.citizen_text, MAX_TEXT_CHARS, 'citizen_text'),
         severity: parseSeverity(body.severity),
         complaint_type: parseComplaintType(body.complaint_type),
@@ -397,6 +479,7 @@ app.post(
 
       // New creation (> 75m or force_new)
       const dumpId = newId('dump');
+      const photo = await storePhoto(image_url);
       const newDump = await insertDump({
         id: dumpId,
         lat,
@@ -408,19 +491,25 @@ app.post(
         confidence_score: 50,
         created_at: new Date().toISOString(),
         resolved_at: null,
-        photos: [image_url],
+        photos: [photo],
       });
 
       await insertReport({
         id: newId('rep'),
         dump_id: dumpId,
-        image_url,
+        image_url: photo,
         citizen_text: input.citizen_text,
         severity: input.severity,
         complaint_type: input.complaint_type,
         waste_type: input.waste_type,
         device_hash,
+        location_source,
         created_at: new Date().toISOString(),
+      });
+      await logEvent('site_created', dumpId, device_hash, {
+        location_source,
+        ward_id: ward.id,
+        constituency_id: constituency.id,
       });
 
       res.json({
@@ -443,7 +532,9 @@ app.post(
       const id = parseId(req.params.id);
       const body = req.body ?? {};
       const image_url = parseImageDataUrl(body.image_url);
-      const device_hash = parseDeviceHash(body.device_hash);
+      const contributor = requireContributor(body);
+      const device_hash = contributor.id;
+      const trusted = isTrusted(contributor);
       const lat = parseCoordinate(body.lat, 'lat');
       const lng = parseCoordinate(body.lng, 'lng');
       const vote_type = parseVoteType(body.vote_type);
@@ -466,12 +557,13 @@ app.post(
         });
       }
 
-      let updatedDump = await updateDump(id, { photos: [...dump.photos, image_url] });
+      const photo = await storePhoto(image_url);
+      let updatedDump = await updateDump(id, { photos: [...dump.photos, photo] });
 
       await insertReport({
         id: newId('rep'),
         dump_id: id,
-        image_url,
+        image_url: photo,
         citizen_text: vote_type === 'cleaned'
           ? 'Cleanup documented on site'
           : vote_type === 'still_exists'
@@ -481,6 +573,7 @@ app.post(
         complaint_type: 'public_place',
         waste_type: 'mixed',
         device_hash,
+        location_source: 'device',
         created_at: new Date().toISOString(),
       });
 
@@ -496,10 +589,19 @@ app.post(
             vote_type,
             created_at: new Date().toISOString(),
           });
-          updatedDump = await applyVoteToDump(updatedDump, id, vote_type);
-          message = vote_type === 'cleaned'
-            ? 'Cleanup photo submitted. Status set to pending verification.'
-            : 'Confirmed dump still exists. Priority increased.';
+          const before = updatedDump.status;
+          if (trusted) {
+            updatedDump = await applyVoteToDump(updatedDump, id, vote_type);
+            message = vote_type === 'cleaned'
+              ? 'Cleanup photo submitted. Status set to pending verification.'
+              : 'Confirmed dump still exists. Priority increased.';
+          } else {
+            message = 'Thanks, your check is recorded. It starts counting towards the site status once your identity is a day old.';
+          }
+          await logEvent('check_recorded', id, device_hash, { vote_type, counted: trusted });
+          if (updatedDump.status !== before) {
+            await logEvent('status_changed', id, device_hash, { from: before, to: updatedDump.status });
+          }
         } else {
           message = 'Photo added. You already voted on status in the last 12 hours.';
         }

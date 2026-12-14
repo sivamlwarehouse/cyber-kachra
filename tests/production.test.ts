@@ -8,6 +8,7 @@ delete process.env.SUPABASE_URL;
 delete process.env.SUPABASE_SERVICE_ROLE_KEY;
 delete process.env.ADMIN_PASSWORD;
 process.env.NODE_ENV = 'production';
+process.env.CONTRIBUTOR_SECRET = 'production-test-secret';
 
 let server: Server;
 let base = '';
@@ -30,6 +31,8 @@ test('without a database, reads fail with a generic 500 instead of serving fake 
 });
 
 test('without a database, writes are refused rather than accepted into memory', async () => {
+  const reg = await fetch(base + '/api/contributors', { method: 'POST' });
+  const { contributor_token } = (await reg.json()) as { contributor_token: string };
   const res = await fetch(base + '/api/dumps', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -37,7 +40,7 @@ test('without a database, writes are refused rather than accepted into memory', 
       lat: 17.5,
       lng: 78.55,
       image_url: 'data:image/jpeg;base64,/9j/4AAQSkZJRg==',
-      device_hash: 'citizen-prod-test-01',
+      contributor_token,
     }),
   });
   assert.equal(res.status, 500);

@@ -33,7 +33,19 @@ or on Vercel, the API refuses to start without Supabase configured instead of si
 
 ## Data
 
-Tables: `dumps`, `citizen_reports`, `verification_logs` (see `supabase/migrations`).
+Tables: `dumps`, `citizen_reports`, `verification_logs`, `contributors`, `events` (see `supabase/migrations`).
+Migration `005` also creates the public `report-photos` Storage bucket. **Apply it before deploying code
+that includes it**: reports now store `location_source`, which older databases do not have.
+
+### Contributor identity and trust
+
+Browsers no longer invent their own ids. The server issues a signed contributor token (`POST /api/contributors`)
+that the browser sends with every report or check, so identities cannot be forged. A status vote (still there /
+cleaned) only counts once the identity is `CONTRIBUTOR_TRUST_HOURS` old (default 24), so three freshly minted
+identities cannot resolve a site. This is a speed bump, not proof of personhood; minting identities is rate
+limited per network (`REGISTER_RATE_LIMIT`, default 10 per hour). Tokens are signed with a key derived from
+`SUPABASE_SERVICE_ROLE_KEY`, or `CONTRIBUTOR_SECRET` if set. Changing that key invalidates existing tokens, and
+browsers quietly get a new identity.
 GHMC ward/zone boundaries are in `data/*.geojson`; constituency data is in `src/wards_constituencies.ts`
 and is **incomplete** (10 of roughly 24 GHMC constituencies, approximate rectangles). Replacing it with
 official boundary polygons is Phase 1.

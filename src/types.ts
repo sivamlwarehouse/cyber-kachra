@@ -50,6 +50,8 @@ export interface CitizenReport {
   complaint_type: string;
   waste_type: string;
   device_hash: string;
+  /** 'device' when the pin came from GPS, 'manual' when placed by hand. */
+  location_source?: 'device' | 'manual';
   created_at: string;
 }
 
@@ -68,4 +70,15 @@ export interface LeaderboardEntry {
   active_dumps: number;
   resolved_dumps: number;
   percentage_cleaned: number;
+}
+
+/** Append-only record of something that happened to a site. */
+export interface EventRecord {
+  id: string;
+  type: string;
+  entity: string;
+  entity_id: string;
+  actor: string | null;
+  payload: Record<string, unknown>;
+  created_at: string;
 }

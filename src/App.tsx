@@ -13,28 +13,8 @@ import DumpDetailDrawer from './components/DumpDetailDrawer';
 import HeroLanding from './components/HeroLanding';
 import LanguageToggle from './components/LanguageToggle';
 import { useLanguage } from './i18n/LanguageContext';
+import { postAsContributor } from './contributor';
 import { Trash2, Sparkles, HelpCircle } from 'lucide-react';
-
-const DEVICE_KEY = 'cyber_kachra_device_hash';
-const DEVICE_HASH_RE = /^[A-Za-z0-9_-]{8,64}$/;
-
-/** Anonymous per-browser id used only to rate-limit duplicate votes. Falls back to a session id if storage is blocked. */
-let sessionDeviceHash: string | null = null;
-function loadDeviceHash(): string {
-  try {
-    const stored = localStorage.getItem(DEVICE_KEY) || localStorage.getItem('cyber_kachara_device_hash');
-    if (stored && DEVICE_HASH_RE.test(stored)) {
-      localStorage.setItem(DEVICE_KEY, stored);
-      return stored;
-    }
-    const fresh = `citizen-${crypto.randomUUID()}`;
-    localStorage.setItem(DEVICE_KEY, fresh);
-    return fresh;
-  } catch {
-    sessionDeviceHash ??= `citizen-${crypto.randomUUID()}`;
-    return sessionDeviceHash;
-  }
-}
 
 export default function App() {
   const { t } = useLanguage();
@@ -68,12 +48,8 @@ export default function App() {
     message: '',
   });
 
-  // Simulated Device Hash
-  const [userDeviceHash, setUserDeviceHash] = useState<string>('');
-
   // Initial load
   useEffect(() => {
-    setUserDeviceHash(loadDeviceHash());
     fetchData();
   }, []);
 
@@ -142,13 +118,6 @@ export default function App() {
     setTimeout(() => setGlobalMessage(null), 8000);
   };
 
-  const getDeviceHash = useCallback(() => {
-    if (userDeviceHash) return userDeviceHash;
-    const hash = loadDeviceHash();
-    setUserDeviceHash(hash);
-    return hash;
-  }, [userDeviceHash]);
-
   const handleReportModeActivate = () => {
     setSelectedDump(null);
     setReportInitialAddress('');
@@ -182,16 +151,10 @@ export default function App() {
     image_url: string;
     force_new?: boolean;
     merge_into?: string;
+    location_source?: 'device' | 'manual';
   }) => {
     try {
-      const res = await fetch('/api/dumps', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          ...data,
-          device_hash: getDeviceHash(),
-        }),
-      });
+      const res = await postAsContributor('/api/dumps', data);
 
       const resData = await res.json().catch(() => ({}));
 
@@ -468,7 +431,6 @@ export default function App() {
                 dump={selectedDump}
                 ward={wards.find(w => w.id === selectedDump.ward_id)}
                 constituency={constituencies.find(c => c.id === selectedDump.constituency_id)}
-                deviceHash={getDeviceHash()}
                 onClose={() => setSelectedDump(null)}
                 onDumpUpdated={handleDumpUpdated}
               />
